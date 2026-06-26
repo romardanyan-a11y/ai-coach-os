@@ -1,0 +1,20 @@
+node_modules
+.next
+out
+dist
+coverage
+.npm-cache
+tsconfig.tsbuildinfo
+
+.env
+.env*.local
+
+*.log
+prisma/migrations
+
+# Python inference (large binaries / local env)
+inference/models/
+inference/.venv/
+inference/.cache/
+__pycache__/
+*.gguf

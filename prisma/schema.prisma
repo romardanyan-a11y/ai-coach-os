@@ -1,0 +1,474 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TenantType {
+  solo_coach
+  studio
+  enterprise
+}
+
+enum MembershipRole {
+  owner
+  coach
+  client
+  admin
+}
+
+enum MembershipStatus {
+  active
+  invited
+  disabled
+}
+
+enum ClientStatus {
+  active
+  archived
+}
+
+enum WorkoutStatus {
+  draft
+  planned
+  in_progress
+  completed
+  cancelled
+  skipped
+}
+
+enum BillingProvider {
+  yookassa
+  stripe
+  telegram_stars
+  manual
+}
+
+enum SubscriptionStatus {
+  trialing
+  active
+  past_due
+  cancelled
+  expired
+  manual
+}
+
+model Tenant {
+  id            String             @id @default(uuid())
+  name          String
+  type          TenantType         @default(solo_coach)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  clients       Client[]
+  memberships   TenantMembership[]
+  workouts      Workout[]
+  subscriptions Subscription[]
+}
+
+model User {
+  id                String             @id @default(uuid())
+  email             String?            @unique
+  passwordHash      String?
+  displayName       String?
+  telegramUserId    String?            @unique
+  telegramUsername  String?
+  telegramFirstName String?
+  telegramLastName  String?
+  telegramPhotoUrl  String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  coachProfiles     CoachProfile[]
+  memberships       TenantMembership[]
+}
+
+model TenantMembership {
+  id        String           @id @default(uuid())
+  tenantId  String
+  userId    String
+  role      MembershipRole
+  status    MembershipStatus @default(active)
+  createdAt DateTime         @default(now())
+  tenant    Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId])
+  @@index([userId])
+}
+
+model CoachProfile {
+  id              String   @id @default(uuid())
+  tenantId        String
+  userId          String
+  bio             String?
+  specialization  String[]
+  defaultLanguage String   @default("ru")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId])
+}
+
+model Client {
+  id              String             @id @default(uuid())
+  tenantId        String
+  coachId         String
+  userId          String?
+  fullName        String
+  birthDate       DateTime?
+  sex             String?
+  heightCm        Decimal?
+  currentWeightKg Decimal?
+  experienceLevel String?
+  primaryGoal     String?
+  notes           String?
+  status          ClientStatus       @default(active)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  tenant          Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  constraints     ClientConstraint[]
+  workouts        Workout[]
+
+  @@index([tenantId, coachId, status])
+  @@index([tenantId, fullName])
+}
+
+model ClientConstraint {
+  id          String   @id @default(uuid())
+  tenantId    String
+  clientId    String
+  type        String
+  bodyPart    String?
+  description String
+  severity    String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, clientId, active])
+}
+
+model Exercise {
+  id              String                   @id @default(uuid())
+  slug            String                   @unique
+  nameRu          String
+  nameEn          String
+  movementType    String?
+  movementPattern String?
+  equipment       String[]
+  difficulty      String?
+  alternatives    String[]
+  riskTags        String[]
+  isUnilateral    Boolean                  @default(false)
+  isBodyweight    Boolean                  @default(false)
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+  aliases         ExerciseAlias[]
+  muscles         ExerciseMuscle[]
+  techniqueMedia  ExerciseTechniqueMedia[]
+  workoutItems    WorkoutExercise[]
+
+  @@index([nameRu])
+  @@index([nameEn])
+}
+
+model ExerciseTechniqueMedia {
+  id                   String   @id @default(uuid())
+  exerciseId           String
+  source               String
+  status               String   @default("published")
+  title                String?
+  description          String?
+  externalUrl          String?
+  telegramChatId       String?
+  telegramMessageId    Int?
+  telegramMessageUrl   String?
+  telegramFileId       String?
+  telegramUniqueFileId String?
+  storageProvider      String?
+  storageKey           String?
+  mimeType             String?
+  durationSeconds      Int?
+  isPrimary            Boolean  @default(false)
+  sortOrder            Int      @default(0)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  exercise             Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@index([exerciseId, status, isPrimary, sortOrder])
+}
+
+model ExerciseAlias {
+  id         String   @id @default(uuid())
+  exerciseId String
+  alias      String
+  language   String?
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@unique([exerciseId, alias])
+  @@index([alias])
+}
+
+model MuscleGroup {
+  id         String           @id @default(uuid())
+  slug       String           @unique
+  nameRu     String
+  nameEn     String
+  parentSlug String?
+  exercises  ExerciseMuscle[]
+  readiness  ReadinessScore[]
+}
+
+model ExerciseMuscle {
+  id            String      @id @default(uuid())
+  exerciseId    String
+  muscleGroupId String
+  involvement   String
+  contribution  Decimal
+  exercise      Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  muscleGroup   MuscleGroup @relation(fields: [muscleGroupId], references: [id], onDelete: Cascade)
+
+  @@unique([exerciseId, muscleGroupId])
+}
+
+model Workout {
+  id          String            @id @default(uuid())
+  tenantId    String
+  clientId    String
+  coachId     String
+  title       String?
+  status      WorkoutStatus     @default(draft)
+  scheduledAt DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+  source      String?
+  goal        String?
+  notes       String?
+  aiSummary   String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  tenant      Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  client      Client            @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  exercises   WorkoutExercise[]
+
+  @@index([tenantId, clientId, status])
+  @@index([tenantId, coachId, scheduledAt])
+}
+
+model WorkoutExercise {
+  id              String       @id @default(uuid())
+  tenantId        String
+  workoutId       String
+  exerciseId      String
+  orderIndex      Int
+  plannedSets     Int?
+  plannedRepsMin  Int?
+  plannedRepsMax  Int?
+  plannedWeightKg Decimal?
+  plannedRpe      Decimal?
+  restSeconds     Int?
+  notes           String?
+  createdAt       DateTime     @default(now())
+  workout         Workout      @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise        Exercise     @relation(fields: [exerciseId], references: [id])
+  sets            WorkoutSet[]
+
+  @@unique([workoutId, orderIndex])
+  @@index([tenantId, exerciseId])
+}
+
+model WorkoutSet {
+  id                String            @id @default(uuid())
+  tenantId          String
+  workoutExerciseId String
+  setIndex          Int
+  setType           String            @default("working")
+  plannedWeightKg   Decimal?
+  plannedReps       Int?
+  actualWeightKg    Decimal?
+  actualReps        Int?
+  durationSeconds   Int?
+  rpe               Decimal?
+  rir               Decimal?
+  restSeconds       Int?
+  completed         Boolean           @default(false)
+  notes             String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  workoutExercise   WorkoutExercise   @relation(fields: [workoutExerciseId], references: [id], onDelete: Cascade)
+  media             WorkoutSetMedia[]
+
+  @@unique([workoutExerciseId, setIndex])
+  @@index([tenantId, completed])
+}
+
+model WorkoutSetMedia {
+  id                   String     @id @default(uuid())
+  tenantId             String
+  workoutSetId         String
+  source               String
+  status               String     @default("attached")
+  authorRole           String?
+  externalUrl          String?
+  telegramFileId       String?
+  telegramUniqueFileId String?
+  storageProvider      String?
+  storageKey           String?
+  mimeType             String?
+  durationSeconds      Int?
+  caption              String?
+  coachNote            String?
+  createdAt            DateTime   @default(now())
+  attachedAt           DateTime?
+  workoutSet           WorkoutSet @relation(fields: [workoutSetId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, workoutSetId, createdAt])
+}
+
+model ReadinessScore {
+  id            String      @id @default(uuid())
+  tenantId      String
+  clientId      String
+  muscleGroupId String
+  score         Decimal
+  status        String
+  explanation   String?
+  calculatedAt  DateTime    @default(now())
+  muscleGroup   MuscleGroup @relation(fields: [muscleGroupId], references: [id])
+
+  @@index([tenantId, clientId, calculatedAt])
+}
+
+model BodyMeasurement {
+  id             String   @id @default(uuid())
+  tenantId       String
+  clientId       String
+  measuredAt     DateTime
+  weightKg       Decimal?
+  bodyFatPercent Decimal?
+  waistCm        Decimal?
+  chestCm        Decimal?
+  hipCm          Decimal?
+  armCm          Decimal?
+  thighCm        Decimal?
+  notes          String?
+
+  @@index([tenantId, clientId, measuredAt])
+}
+
+model AiRequest {
+  id            String   @id @default(uuid())
+  tenantId      String
+  userId        String?
+  clientId      String?
+  type          String
+  inputHash     String?
+  promptVersion String?
+  model         String?
+  status        String
+  latencyMs     Int?
+  tokenUsage    Json?
+  errorMessage  String?
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, type, createdAt])
+}
+
+model ParsedWorkoutInput {
+  id              String   @id @default(uuid())
+  tenantId        String
+  workoutId       String?
+  clientId        String
+  rawText         String
+  parsedJson      Json
+  confidence      Decimal?
+  confirmedByUser Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  @@index([tenantId, clientId, createdAt])
+}
+
+model Plan {
+  id               String            @id @default(uuid())
+  code             String            @unique
+  name             String
+  priceMonthlyRub  Int?
+  priceYearlyRub   Int?
+  active           Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  planEntitlements PlanEntitlement[]
+}
+
+model PlanEntitlement {
+  id     String @id @default(uuid())
+  planId String
+  key    String
+  value  Json
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, key])
+}
+
+model Subscription {
+  id                     String             @id @default(uuid())
+  tenantId               String
+  planCode               String
+  status                 SubscriptionStatus
+  provider               BillingProvider
+  providerCustomerId     String?
+  providerSubscriptionId String?
+  currentPeriodStart     DateTime?
+  currentPeriodEnd       DateTime?
+  cancelAtPeriodEnd      Boolean            @default(false)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  tenant                 Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  payments               Payment[]
+
+  @@index([tenantId, status])
+}
+
+model Payment {
+  id                String          @id @default(uuid())
+  tenantId          String
+  subscriptionId    String?
+  provider          BillingProvider
+  providerPaymentId String?
+  amountMinor       Int
+  currency          String
+  status            String
+  description       String?
+  paidAt            DateTime?
+  createdAt         DateTime        @default(now())
+  subscription      Subscription?   @relation(fields: [subscriptionId], references: [id])
+
+  @@unique([provider, providerPaymentId])
+  @@index([tenantId, createdAt])
+}
+
+model PaymentMethod {
+  id                      String          @id @default(uuid())
+  tenantId                String
+  provider                BillingProvider
+  providerPaymentMethodId String
+  type                    String?
+  status                  String
+  isDefault               Boolean         @default(false)
+  createdAt               DateTime        @default(now())
+
+  @@unique([provider, providerPaymentMethodId])
+  @@index([tenantId, isDefault])
+}
+
+model UsageCounter {
+  id          String   @id @default(uuid())
+  tenantId    String
+  periodStart DateTime
+  periodEnd   DateTime
+  metric      String
+  value       Int      @default(0)
+
+  @@unique([tenantId, periodStart, periodEnd, metric])
+}

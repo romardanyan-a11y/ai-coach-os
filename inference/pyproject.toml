@@ -1,0 +1,29 @@
+[project]
+name = "ai-coach-inference"
+version = "0.1.0"
+description = "Local GGUF inference runtime tuned for AI Coach OS development."
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.116.0",
+  "huggingface-hub>=0.35.0",
+  "llama-cpp-python[server]>=0.3.0",
+  "pydantic>=2.12.0",
+  "rich>=14.0.0",
+  "uvicorn[standard]>=0.35.0",
+]
+
+[project.scripts]
+ai-coach-infer = "ai_coach_inference.runner:main"
+ai-coach-serve = "ai_coach_inference.server:main"
+ai-coach-bench = "ai_coach_inference.benchmark:main"
+ai-coach-download-model = "ai_coach_inference.download_model:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ai_coach_inference"]
+
+[tool.uv]
+package = true

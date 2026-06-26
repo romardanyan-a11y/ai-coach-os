@@ -1,0 +1,216 @@
+[
+  {
+    "slug": "bench_press",
+    "name_ru": "Жим лёжа",
+    "name_en": "Bench Press",
+    "aliases": [
+      "жим",
+      "жим штанги",
+      "жим штанги лёжа",
+      "barbell bench press"
+    ],
+    "movement_type": "push",
+    "movement_pattern": "horizontal_push",
+    "equipment": [
+      "barbell",
+      "bench"
+    ],
+    "difficulty": "intermediate",
+    "is_unilateral": false,
+    "is_bodyweight": false,
+    "muscles": [
+      {
+        "slug": "chest",
+        "involvement": "primary",
+        "contribution": 1.0
+      },
+      {
+        "slug": "triceps",
+        "involvement": "secondary",
+        "contribution": 0.5
+      },
+      {
+        "slug": "front_delts",
+        "involvement": "secondary",
+        "contribution": 0.4
+      }
+    ],
+    "alternatives": [
+      "dumbbell_bench_press",
+      "machine_chest_press",
+      "push_up"
+    ],
+    "risk_tags": [
+      "shoulder_stress"
+    ]
+  },
+  {
+    "slug": "lat_pulldown",
+    "name_ru": "Тяга верхнего блока",
+    "name_en": "Lat Pulldown",
+    "aliases": [
+      "верхний блок",
+      "тяга верхнего",
+      "тяга блока сверху",
+      "lat pulldown"
+    ],
+    "movement_type": "pull",
+    "movement_pattern": "vertical_pull",
+    "equipment": [
+      "cable",
+      "machine"
+    ],
+    "difficulty": "beginner",
+    "is_unilateral": false,
+    "is_bodyweight": false,
+    "muscles": [
+      {
+        "slug": "lats",
+        "involvement": "primary",
+        "contribution": 1.0
+      },
+      {
+        "slug": "biceps",
+        "involvement": "secondary",
+        "contribution": 0.45
+      },
+      {
+        "slug": "rear_delts",
+        "involvement": "secondary",
+        "contribution": 0.25
+      }
+    ],
+    "alternatives": [
+      "pull_up",
+      "assisted_pull_up",
+      "single_arm_lat_pulldown"
+    ],
+    "risk_tags": []
+  },
+  {
+    "slug": "leg_press",
+    "name_ru": "Жим ногами",
+    "name_en": "Leg Press",
+    "aliases": [
+      "ноги пресс",
+      "жим платформы",
+      "платформа",
+      "leg press"
+    ],
+    "movement_type": "squat",
+    "movement_pattern": "knee_dominant",
+    "equipment": [
+      "machine"
+    ],
+    "difficulty": "beginner",
+    "is_unilateral": false,
+    "is_bodyweight": false,
+    "muscles": [
+      {
+        "slug": "quads",
+        "involvement": "primary",
+        "contribution": 1.0
+      },
+      {
+        "slug": "glutes",
+        "involvement": "secondary",
+        "contribution": 0.55
+      },
+      {
+        "slug": "hamstrings",
+        "involvement": "secondary",
+        "contribution": 0.25
+      }
+    ],
+    "alternatives": [
+      "squat",
+      "hack_squat",
+      "goblet_squat"
+    ],
+    "risk_tags": [
+      "knee_stress",
+      "lower_back_position"
+    ]
+  },
+  {
+    "slug": "dumbbell_lateral_raise",
+    "name_ru": "Махи гантелями в стороны",
+    "name_en": "Dumbbell Lateral Raise",
+    "aliases": [
+      "махи в стороны",
+      "разведения в стороны",
+      "lateral raise"
+    ],
+    "movement_type": "isolation",
+    "movement_pattern": "shoulder_abduction",
+    "equipment": [
+      "dumbbells"
+    ],
+    "difficulty": "beginner",
+    "is_unilateral": false,
+    "is_bodyweight": false,
+    "muscles": [
+      {
+        "slug": "side_delts",
+        "involvement": "primary",
+        "contribution": 1.0
+      },
+      {
+        "slug": "traps",
+        "involvement": "secondary",
+        "contribution": 0.2
+      }
+    ],
+    "alternatives": [
+      "cable_lateral_raise",
+      "machine_lateral_raise"
+    ],
+    "risk_tags": []
+  },
+  {
+    "slug": "romanian_deadlift",
+    "name_ru": "Румынская тяга",
+    "name_en": "Romanian Deadlift",
+    "aliases": [
+      "румынка",
+      "рдл",
+      "romanian deadlift",
+      "rdl"
+    ],
+    "movement_type": "hinge",
+    "movement_pattern": "hip_dominant",
+    "equipment": [
+      "barbell",
+      "dumbbells"
+    ],
+    "difficulty": "intermediate",
+    "is_unilateral": false,
+    "is_bodyweight": false,
+    "muscles": [
+      {
+        "slug": "hamstrings",
+        "involvement": "primary",
+        "contribution": 1.0
+      },
+      {
+        "slug": "glutes",
+        "involvement": "secondary",
+        "contribution": 0.75
+      },
+      {
+        "slug": "lower_back",
+        "involvement": "secondary",
+        "contribution": 0.35
+      }
+    ],
+    "alternatives": [
+      "lying_leg_curl",
+      "hip_thrust",
+      "good_morning"
+    ],
+    "risk_tags": [
+      "lower_back_stress",
+      "hamstring_stress"
+    ]
+  }
+]

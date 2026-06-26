@@ -1,0 +1,37 @@
+[hardware]
+name = "MacBookPro16,3 Intel Core i5 / 8GB RAM / Intel Iris Plus 645"
+engine = "llama.cpp via llama-cpp-python"
+backend = "metal-experimental"
+reason = "Metal is supported, but Intel Iris Plus 645 has limited dynamic VRAM. Use only for small GGUF models after CPU baseline works."
+
+[model]
+path = "models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+repo_id = "Qwen/Qwen2.5-1.5B-Instruct-GGUF"
+filename = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
+chat_format = "chatml"
+
+[runtime]
+host = "127.0.0.1"
+port = 8091
+n_ctx = 2048
+n_threads = 4
+n_threads_batch = 4
+n_batch = 128
+n_ubatch = 64
+n_gpu_layers = 4
+use_mmap = true
+use_mlock = false
+offload_kqv = true
+flash_attn = false
+kv_cache_type_k = "f16"
+kv_cache_type_v = "f16"
+max_concurrent_requests = 1
+
+[generation]
+max_tokens = 384
+temperature = 0.35
+top_p = 0.9
+top_k = 40
+repeat_penalty = 1.08
+stop = []
+

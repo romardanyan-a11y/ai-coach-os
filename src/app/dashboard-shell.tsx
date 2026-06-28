@@ -7,6 +7,7 @@ import {
   BookOpen,
   CalendarDays,
   CheckCircle2,
+  CreditCard,
   Dumbbell,
   Gauge,
   History,
@@ -21,6 +22,9 @@ import {
   Video,
 } from "lucide-react";
 import { FormEvent, ReactNode, useState } from "react";
+import { BillingScreen } from "./_components/billing-screen";
+import { TelegramInit } from "./_components/telegram-init";
+import { WorkoutGenerator } from "./_components/workout-generator";
 
 type ClientItem = {
   id: string;
@@ -55,7 +59,7 @@ type Props = {
 };
 
 type AuthMode = "register" | "login";
-type AppView = "clients" | "workout" | "library";
+type AppView = "clients" | "workout" | "library" | "ai" | "billing";
 
 type ExerciseSearchItem = {
   id: string;
@@ -1633,6 +1637,7 @@ export function DashboardShell({
 
   return (
     <main className="min-h-screen px-4 py-4 text-[#e5e2e1] sm:px-6">
+      <TelegramInit authenticated={Boolean(session)} />
       <div className="mx-auto grid w-full max-w-6xl gap-5 lg:grid-cols-[430px_1fr]">
         <section className="coach-phone mx-auto flex min-h-[calc(100vh-32px)] w-full max-w-[430px] flex-col overflow-hidden rounded-[28px] border border-[#2c2c2e] bg-[#131313] px-5 pb-4 pt-3 shadow-2xl shadow-black/60 sm:min-h-[840px]">
           <div className="coach-status flex items-center justify-between text-xs font-semibold text-[#e5e2e1]">
@@ -2014,14 +2019,28 @@ function TrainerHome({
             </p>
           ) : null}
         </div>
-        <button
-          aria-label="Выйти"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#2c2c2e] text-[#8e8e93] transition hover:border-[#d4ff00] hover:text-[#d4ff00]"
-          onClick={onLogout}
-          type="button"
-        >
-          <LogOut className="h-4 w-4" aria-hidden />
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            aria-label="Тариф"
+            className={`grid h-10 w-10 place-items-center rounded-full border transition ${
+              view === "billing"
+                ? "border-[#d4ff00] text-[#d4ff00]"
+                : "border-[#2c2c2e] text-[#8e8e93] hover:border-[#d4ff00] hover:text-[#d4ff00]"
+            }`}
+            onClick={() => onViewChange("billing")}
+            type="button"
+          >
+            <CreditCard className="h-4 w-4" aria-hidden />
+          </button>
+          <button
+            aria-label="Выйти"
+            className="grid h-10 w-10 place-items-center rounded-full border border-[#2c2c2e] text-[#8e8e93] transition hover:border-[#d4ff00] hover:text-[#d4ff00]"
+            onClick={onLogout}
+            type="button"
+          >
+            <LogOut className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
       </div>
 
       <div className="mt-7 grid grid-cols-4 gap-2">
@@ -2037,7 +2056,7 @@ function TrainerHome({
         ))}
       </div>
 
-      <div className="mt-5 grid grid-cols-3 gap-1 rounded-lg bg-[#0e0e0e] p-1">
+      <div className="mt-5 grid grid-cols-4 gap-1 rounded-lg bg-[#0e0e0e] p-1">
         <button
           className={`h-11 rounded-md text-sm font-semibold transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] ${
             view === "clients"
@@ -2059,6 +2078,18 @@ function TrainerHome({
           onClick={() => onViewChange("workout")}
         >
           Тренировка
+        </button>
+        <button
+          className={`flex h-11 items-center justify-center gap-1 rounded-md text-sm font-semibold transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] ${
+            view === "ai"
+              ? "bg-[#00e5ff] text-[#062023]"
+              : "text-[#8e8e93]"
+          }`}
+          type="button"
+          onClick={() => onViewChange("ai")}
+        >
+          <Sparkles className="h-4 w-4" aria-hidden />
+          AI
         </button>
         <button
           className={`h-11 rounded-md text-sm font-semibold transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] ${
@@ -2120,6 +2151,13 @@ function TrainerHome({
           onSelectWorkout={onSelectWorkout}
           onStartWorkout={onStartWorkout}
         />
+      ) : view === "ai" ? (
+        <WorkoutGenerator
+          clients={clients.map((client) => ({ id: client.id, fullName: client.fullName }))}
+          selectedClientId={selectedClientId}
+        />
+      ) : view === "billing" ? (
+        <BillingScreen />
       ) : (
         <TechniqueLibraryPanel
           activeWorkout={activeWorkout}

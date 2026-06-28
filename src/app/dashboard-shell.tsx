@@ -7,7 +7,6 @@ import {
   BookOpen,
   CalendarDays,
   CheckCircle2,
-  CreditCard,
   Dumbbell,
   Gauge,
   History,
@@ -23,6 +22,7 @@ import {
 } from "lucide-react";
 import { FormEvent, ReactNode, useState } from "react";
 import { BillingScreen } from "./_components/billing-screen";
+import { BottomNav } from "./_components/bottom-nav";
 import { SwipeToDelete } from "./_components/swipe-to-delete";
 import { TelegramInit } from "./_components/telegram-init";
 import { WorkoutGenerator } from "./_components/workout-generator";
@@ -1710,8 +1710,6 @@ export function DashboardShell({
               onSubmit={submitAuth}
             />
           )}
-
-          <div className="mx-auto mt-auto h-1 w-32 rounded-full bg-[#e5e2e1]" />
         </section>
 
         <section className="hidden min-h-[calc(100vh-32px)] flex-col justify-between rounded-[28px] border border-[#2c2c2e] bg-[#131313]/95 p-8 lg:flex">
@@ -2020,28 +2018,14 @@ function TrainerHome({
             </p>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            aria-label="Тариф"
-            className={`grid h-10 w-10 place-items-center rounded-full border transition ${
-              view === "billing"
-                ? "border-[#d4ff00] text-[#d4ff00]"
-                : "border-[#2c2c2e] text-[#8e8e93] hover:border-[#d4ff00] hover:text-[#d4ff00]"
-            }`}
-            onClick={() => onViewChange("billing")}
-            type="button"
-          >
-            <CreditCard className="h-4 w-4" aria-hidden />
-          </button>
-          <button
-            aria-label="Выйти"
-            className="grid h-10 w-10 place-items-center rounded-full border border-[#2c2c2e] text-[#8e8e93] transition hover:border-[#d4ff00] hover:text-[#d4ff00]"
-            onClick={onLogout}
-            type="button"
-          >
-            <LogOut className="h-4 w-4" aria-hidden />
-          </button>
-        </div>
+        <button
+          aria-label="Выйти"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#2c2c2e] text-[#8e8e93] transition hover:border-[#d4ff00] hover:text-[#d4ff00]"
+          onClick={onLogout}
+          type="button"
+        >
+          <LogOut className="h-4 w-4" aria-hidden />
+        </button>
       </div>
 
       <div className="mt-7 grid grid-cols-4 gap-2">
@@ -2057,34 +2041,7 @@ function TrainerHome({
         ))}
       </div>
 
-      <div className="mt-5 grid grid-cols-4 gap-1 rounded-lg bg-[#0e0e0e] p-1">
-        {(
-          [
-            { id: "clients", label: "Клиенты", icon: false },
-            { id: "workout", label: "Тренировка", icon: false },
-            { id: "ai", label: "AI", icon: true },
-            { id: "library", label: "Техника", icon: false },
-          ] as const
-        ).map((tab) => {
-          const active = view === tab.id;
-          const activeClass =
-            tab.id === "ai" ? "bg-[#00e5ff] text-[#062023]" : "bg-[#d4ff00] text-[#171e00]";
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => onViewChange(tab.id)}
-              className={`flex h-11 min-w-0 items-center justify-center gap-1 rounded-md px-1 text-xs font-semibold transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] ${
-                active ? activeClass : "text-[#8e8e93]"
-              }`}
-            >
-              {tab.icon ? <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden /> : null}
-              <span className="truncate">{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
+      <div className="mt-5">
       {view === "clients" ? (
         <ClientsPanel
           clients={clients}
@@ -2151,6 +2108,12 @@ function TrainerHome({
           onViewChange={onViewChange}
         />
       )}
+      </div>
+      <BottomNav
+        view={view}
+        onViewChange={onViewChange}
+        onQuickAdd={() => onViewChange("workout")}
+      />
     </div>
   );
 }
@@ -2897,14 +2860,17 @@ function WorkoutPanel({
           <Field name="title" placeholder="Название" />
           <Field name="goal" placeholder="Цель" />
         </div>
-        <div className="mt-3 grid grid-cols-[1fr_0.9fr] gap-3">
-          <Field name="scheduledAt" placeholder="Дата и время" type="datetime-local" />
-          <textarea
-            className="min-h-12 w-full resize-none rounded-lg border border-[#353534] bg-[#0e0e0e] px-4 py-3 text-sm text-[#e5e2e1] outline-none placeholder:text-[#8e8e93] focus:border-[#d4ff00]"
-            name="workoutNotes"
-            placeholder="Заметка"
-          />
-        </div>
+        <label className="mt-3 block text-xs text-[#8e8e93]">
+          Дата и время
+          <span className="mt-1 block">
+            <Field name="scheduledAt" placeholder="Дата и время" type="datetime-local" />
+          </span>
+        </label>
+        <textarea
+          className="mt-3 min-h-[88px] w-full resize-none rounded-2xl border border-[#353534] bg-[#0e0e0e] px-4 py-3 text-sm text-[#e5e2e1] outline-none placeholder:text-[#8e8e93] focus:border-[#d4ff00]"
+          name="workoutNotes"
+          placeholder="Заметка (необязательно)"
+        />
         {message ? (
           <div className="mt-3 rounded-lg border border-[#5f2724] bg-[#251615] px-4 py-3 text-sm text-[#ffb4ab]">
             {message}

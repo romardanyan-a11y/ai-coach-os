@@ -118,7 +118,7 @@ figcaption,
 input,
 textarea,
 select {
-  border-radius: 0.5rem;
+  border-radius: 0.875rem;
 }
 
 .coach-auth-shell {

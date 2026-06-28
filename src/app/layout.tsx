@@ -120,7 +120,7 @@ const criticalCss = `
     width: 100%;
     min-height: 48px;
     border: 1px solid var(--surface-bright);
-    border-radius: 8px;
+    border-radius: 14px;
     background: #0e0e0e;
     color: var(--foreground);
     padding: 12px 14px;
@@ -138,7 +138,7 @@ const criticalCss = `
   button {
     min-height: 44px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 14px;
     background: var(--primary);
     color: var(--primary-foreground);
     padding: 0 14px;
@@ -190,7 +190,7 @@ const criticalCss = `
     width: 40px;
     height: 40px;
     place-items: center;
-    border-radius: 8px;
+    border-radius: 14px;
     background: var(--primary);
     color: var(--primary-foreground);
   }
@@ -219,7 +219,7 @@ const criticalCss = `
     border: 1px solid var(--border);
     background: var(--surface-soft);
     padding: 14px;
-    border-radius: 8px;
+    border-radius: 14px;
   }
   [class*="text-[#8e8e93]"] { color: var(--muted); }
   [class*="text-[#c5c9ac]"] { color: var(--muted-strong); }

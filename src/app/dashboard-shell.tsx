@@ -1292,6 +1292,66 @@ export function DashboardShell({
     );
   }
 
+  async function addQuickSet() {
+    setView("workout");
+    if (!activeWorkout) {
+      setMessage("Сначала начните тренировку.");
+      return;
+    }
+    if (!selectedWorkoutExerciseId) {
+      setMessage("Выберите упражнение, чтобы добавить подход.");
+      return;
+    }
+    setMessage(null);
+
+    if (offlineDemo) {
+      setActiveWorkout({
+        ...activeWorkout,
+        exercises: activeWorkout.exercises.map((exercise) =>
+          exercise.id === selectedWorkoutExerciseId
+            ? {
+                ...exercise,
+                sets: [
+                  ...exercise.sets,
+                  {
+                    id: createOfflineId("offline-set"),
+                    setIndex: exercise.sets.length + 1,
+                    actualWeightKg: null,
+                    actualReps: null,
+                    rpe: null,
+                    media: [],
+                  },
+                ],
+              }
+            : exercise,
+        ),
+      });
+      return;
+    }
+
+    const response = await fetch(
+      `/api/workout-exercises/${selectedWorkoutExerciseId}/sets`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ actualWeightKg: null, actualReps: null, rpe: null }),
+      },
+    );
+    const json = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      setMessage(json?.error?.message ?? "Не удалось добавить подход.");
+      return;
+    }
+
+    setActiveWorkout(json.data.workout);
+    setWorkoutHistory((current) =>
+      current.map((item) =>
+        item.id === json.data.workout.id ? json.data.workout : item,
+      ),
+    );
+  }
+
   async function addSetMedia(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -1757,6 +1817,7 @@ export function DashboardShell({
               onAddSet={addSet}
               onUpdateSet={updateWorkoutSet}
               onDeleteSet={deleteWorkoutSet}
+              onQuickAdd={addQuickSet}
               onAddSetMedia={addSetMedia}
               onCancelWorkout={cancelWorkout}
               onCompleteWorkout={completeWorkout}
@@ -2040,6 +2101,7 @@ function TrainerHome({
   onStartWorkout,
   onLogout,
   onViewChange,
+  onQuickAdd,
 }: {
   activeWorkout: WorkoutView | null;
   session: SessionView;
@@ -2084,6 +2146,7 @@ function TrainerHome({
   onStartWorkout: (workout: WorkoutView) => void;
   onLogout: () => void;
   onViewChange: (view: AppView) => void;
+  onQuickAdd: () => void;
 }) {
   return (
     <div className="mt-8 flex flex-1 flex-col">
@@ -2192,11 +2255,7 @@ function TrainerHome({
         />
       )}
       </div>
-      <BottomNav
-        view={view}
-        onViewChange={onViewChange}
-        onQuickAdd={() => onViewChange("workout")}
-      />
+      <BottomNav view={view} onViewChange={onViewChange} onQuickAdd={onQuickAdd} />
     </div>
   );
 }
@@ -2530,10 +2589,11 @@ function ClientsPanel({
             </div>
 
             <form className="mt-3 grid gap-2" onSubmit={onCreateClientConstraint}>
+              <div className="text-xs text-[#8e8e93]">Новое ограничение</div>
               <div className="grid grid-cols-3 gap-2">
-                <Field name="constraintType" placeholder="тип" required />
-                <Field name="constraintBodyPart" placeholder="зона" />
-                <Field name="constraintSeverity" placeholder="severity" />
+                <Field name="constraintType" placeholder="Тип" required />
+                <Field name="constraintBodyPart" placeholder="Зона" />
+                <Field name="constraintSeverity" placeholder="Важность" />
               </div>
               <Field
                 name="constraintDescription"
@@ -2622,14 +2682,15 @@ function ClientsPanel({
               className="mt-3 grid gap-2"
               onSubmit={onCreateBodyMeasurement}
             >
+              <div className="text-xs text-[#8e8e93]">Новый замер</div>
               <div className="grid grid-cols-3 gap-2">
-                <Field name="weightKg" placeholder="кг" inputMode="decimal" />
+                <Field name="weightKg" placeholder="Вес, кг" inputMode="decimal" />
                 <Field
                   name="bodyFatPercent"
                   placeholder="% жира"
                   inputMode="decimal"
                 />
-                <Field name="waistCm" placeholder="талия" inputMode="decimal" />
+                <Field name="waistCm" placeholder="Талия, см" inputMode="decimal" />
               </div>
               <Field name="measurementNotes" placeholder="Комментарий к замеру" />
               <button

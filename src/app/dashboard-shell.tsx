@@ -1317,7 +1317,11 @@ export function DashboardShell({
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const exerciseId = String(form.get("exerciseId") ?? "");
-    const techniqueUrl = String(form.get("techniqueUrl") ?? "").trim();
+    let techniqueUrl = String(form.get("techniqueUrl") ?? "").trim();
+    // Accept links pasted without a protocol (e.g. "t.me/channel/123").
+    if (techniqueUrl && !/^https?:\/\//i.test(techniqueUrl)) {
+      techniqueUrl = `https://${techniqueUrl}`;
+    }
     const title = String(form.get("techniqueTitle") ?? "").trim();
 
     if (!exerciseId) {

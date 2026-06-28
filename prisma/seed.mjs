@@ -26,6 +26,74 @@ const muscleGroups = [
   ["abductors", "Отводящие", "Abductors"],
 ];
 
+// Mirrors src/domain/billing/entitlements.ts PLAN_CATALOG (-1 = unlimited).
+const plans = [
+  {
+    code: "free",
+    name: "Free",
+    priceMonthlyRub: 0,
+    priceYearlyRub: 0,
+    entitlements: {
+      max_clients: 2,
+      ai_text_parse_monthly_limit: 5,
+      ai_workout_generation_monthly_limit: 0,
+      voice_minutes_monthly_limit: 0,
+      reports_enabled: false,
+      templates_enabled: false,
+      studio_mode_enabled: false,
+      client_portal_enabled: false,
+    },
+  },
+  {
+    code: "pro",
+    name: "Pro",
+    priceMonthlyRub: 1490,
+    priceYearlyRub: 14900,
+    entitlements: {
+      max_clients: 50,
+      ai_text_parse_monthly_limit: -1,
+      ai_workout_generation_monthly_limit: -1,
+      voice_minutes_monthly_limit: 60,
+      reports_enabled: true,
+      templates_enabled: true,
+      studio_mode_enabled: false,
+      client_portal_enabled: true,
+    },
+  },
+  {
+    code: "studio",
+    name: "Studio",
+    priceMonthlyRub: 4990,
+    priceYearlyRub: 49900,
+    entitlements: {
+      max_clients: 200,
+      ai_text_parse_monthly_limit: -1,
+      ai_workout_generation_monthly_limit: -1,
+      voice_minutes_monthly_limit: 300,
+      reports_enabled: true,
+      templates_enabled: true,
+      studio_mode_enabled: true,
+      client_portal_enabled: true,
+    },
+  },
+  {
+    code: "enterprise",
+    name: "Enterprise",
+    priceMonthlyRub: null,
+    priceYearlyRub: null,
+    entitlements: {
+      max_clients: -1,
+      ai_text_parse_monthly_limit: -1,
+      ai_workout_generation_monthly_limit: -1,
+      voice_minutes_monthly_limit: -1,
+      reports_enabled: true,
+      templates_enabled: true,
+      studio_mode_enabled: true,
+      client_portal_enabled: true,
+    },
+  },
+];
+
 const connectionString = process.env.DATABASE_URL;
 
 if (!connectionString) {
@@ -140,7 +208,36 @@ async function main() {
     }
   }
 
-  console.log(`Seeded ${muscleGroups.length} muscle groups and ${rawExercises.length} exercises.`);
+  for (const plan of plans) {
+    const created = await prisma.plan.upsert({
+      where: { code: plan.code },
+      update: {
+        name: plan.name,
+        priceMonthlyRub: plan.priceMonthlyRub,
+        priceYearlyRub: plan.priceYearlyRub,
+        active: true,
+      },
+      create: {
+        code: plan.code,
+        name: plan.name,
+        priceMonthlyRub: plan.priceMonthlyRub,
+        priceYearlyRub: plan.priceYearlyRub,
+        active: true,
+      },
+    });
+
+    for (const [key, value] of Object.entries(plan.entitlements)) {
+      await prisma.planEntitlement.upsert({
+        where: { planId_key: { planId: created.id, key } },
+        update: { value },
+        create: { planId: created.id, key, value },
+      });
+    }
+  }
+
+  console.log(
+    `Seeded ${muscleGroups.length} muscle groups, ${rawExercises.length} exercises and ${plans.length} plans.`,
+  );
 }
 
 main()

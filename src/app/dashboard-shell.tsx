@@ -2463,7 +2463,7 @@ function ClientsPanel({
                 required
               />
               <button
-                className="h-11 rounded-lg border border-[#ffb4ab] text-sm font-bold text-[#ffb4ab] disabled:border-[#5f6350] disabled:text-[#5f6350]"
+                className="h-11 rounded-xl border-0 bg-[#ffb4ab] text-sm font-bold text-[#3a0d0a] disabled:bg-[#5f6350] disabled:text-[#2a2a24]"
                 disabled={constraintPending}
               >
                 {constraintPending ? "Сохраняем..." : "Добавить ограничение"}
@@ -2555,7 +2555,7 @@ function ClientsPanel({
               </div>
               <Field name="measurementNotes" placeholder="Комментарий к замеру" />
               <button
-                className="h-11 rounded-lg border border-[#d4ff00] text-sm font-bold text-[#d4ff00] disabled:border-[#444932] disabled:text-[#5f6350]"
+                className="h-11 rounded-xl border-0 bg-[#d4ff00] text-sm font-bold text-[#171e00] disabled:bg-[#5f6350] disabled:text-[#2a2a24]"
                 disabled={measurementPending}
               >
                 {measurementPending ? "Сохраняем..." : "Добавить замер"}
@@ -2884,7 +2884,7 @@ function WorkoutPanel({
             )}
           </button>
           <button
-            className="h-12 rounded-lg border border-[#d4ff00] text-sm font-bold text-[#d4ff00] disabled:border-[#5f6350] disabled:text-[#5f6350]"
+            className="h-12 rounded-xl border border-[#d4ff00] bg-transparent text-sm font-bold text-[#d4ff00] disabled:border-[#5f6350] disabled:text-[#5f6350]"
             disabled={workoutPending}
             name="workoutMode"
             value="plan"

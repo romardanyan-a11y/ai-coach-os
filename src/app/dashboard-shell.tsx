@@ -24,6 +24,7 @@ import { FormEvent, ReactNode, useState } from "react";
 import { BillingScreen } from "./_components/billing-screen";
 import { BottomNav } from "./_components/bottom-nav";
 import { SwipeToDelete } from "./_components/swipe-to-delete";
+import { TechniqueVideo } from "./_components/technique-video";
 import { TelegramInit } from "./_components/telegram-init";
 import { WorkoutGenerator } from "./_components/workout-generator";
 
@@ -2232,7 +2233,6 @@ function TechniqueLibraryPanel({
             const primaryMedia = getPrimaryTechniqueMedia(
               exercise.techniqueMedia,
             );
-            const primaryUrl = getTechniqueMediaUrl(primaryMedia);
 
             return (
               <article
@@ -2259,17 +2259,7 @@ function TechniqueLibraryPanel({
                 </div>
 
                 <div className="mt-3 grid gap-2">
-                  {primaryUrl ? (
-                    <a
-                      className="flex min-h-11 items-center gap-2 rounded-lg bg-[#071417] px-3 text-xs font-semibold text-[#00e5ff] shadow-[0_0_0_1px_rgba(0,229,255,0.14)] transition-[scale,background-color] duration-150 ease-out active:scale-[0.96]"
-                      href={primaryUrl}
-                      rel="noreferrer"
-                      target="_blank"
-                    >
-                      <PlayCircle className="h-4 w-4" aria-hidden />
-                      {primaryMedia?.title ?? "Открыть эталон"}
-                    </a>
-                  ) : null}
+                  <TechniqueVideo media={primaryMedia} />
                   <button
                     className="h-11 rounded-lg border border-[#444932] text-sm font-bold text-[#e5e2e1] transition-[scale,border-color,color] duration-150 ease-out active:scale-[0.96] disabled:border-[#2c2c2e] disabled:text-[#5f6350]"
                     disabled={!activeWorkout || workoutPending}

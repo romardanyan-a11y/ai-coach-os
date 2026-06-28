@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { FormEvent, ReactNode, useState } from "react";
 import { BillingScreen } from "./_components/billing-screen";
+import { SwipeToDelete } from "./_components/swipe-to-delete";
 import { TelegramInit } from "./_components/telegram-init";
 import { WorkoutGenerator } from "./_components/workout-generator";
 
@@ -2515,33 +2516,26 @@ function ClientsPanel({
             {clientConstraints.length ? (
               <div className="mt-3 space-y-2">
                 {clientConstraints.slice(0, 4).map((constraint) => (
-                  <div
+                  <SwipeToDelete
                     key={constraint.id}
-                    className="rounded-lg border border-[#5f2724] bg-[#131313] px-3 py-2"
+                    disabled={constraintPending}
+                    onDelete={() => onDeleteClientConstraint(constraint.id)}
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-sm font-semibold">
-                        {constraint.type}
-                        {constraint.bodyPart ? ` · ${constraint.bodyPart}` : ""}
-                      </span>
-                      <div className="flex items-center gap-2">
+                    <div className="rounded-xl border border-[#5f2724] bg-[#131313] px-3 py-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-sm font-semibold">
+                          {constraint.type}
+                          {constraint.bodyPart ? ` · ${constraint.bodyPart}` : ""}
+                        </span>
                         <span className="coach-data text-xs text-[#ffb4ab]">
                           {constraint.severity ?? "note"}
                         </span>
-                        <button
-                          className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#8e8e93] transition hover:text-[#ffb4ab] disabled:text-[#5f6350]"
-                          disabled={constraintPending}
-                          onClick={() => onDeleteClientConstraint(constraint.id)}
-                          type="button"
-                        >
-                          убрать
-                        </button>
                       </div>
+                      <p className="mt-1 text-xs leading-5 text-[#c5c9ac]">
+                        {constraint.description}
+                      </p>
                     </div>
-                    <p className="mt-1 text-xs leading-5 text-[#c5c9ac]">
-                      {constraint.description}
-                    </p>
-                  </div>
+                  </SwipeToDelete>
                 ))}
               </div>
             ) : null}
@@ -2735,14 +2729,18 @@ function ClientsPanel({
             </div>
           ) : (
             clients.map((client) => (
-              <article
+              <SwipeToDelete
                 key={client.id}
-                className={`rounded-lg border p-4 transition ${
-                  client.id === selectedClientId
-                    ? "border-[#d4ff00] bg-[#1c1f14]"
-                    : "border-[#2c2c2e] bg-[#131313]"
-                }`}
+                actionLabel="В архив"
+                onDelete={() => onArchiveClient(client.id)}
               >
+                <article
+                  className={`rounded-xl border p-4 transition ${
+                    client.id === selectedClientId
+                      ? "border-[#d4ff00] bg-[#1c1f14]"
+                      : "border-[#2c2c2e] bg-[#131313]"
+                  }`}
+                >
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
@@ -2767,7 +2765,8 @@ function ClientsPanel({
                     <ArrowRight className="h-4 w-4" aria-hidden />
                   </button>
                 </div>
-              </article>
+                </article>
+              </SwipeToDelete>
             ))
           )}
         </div>

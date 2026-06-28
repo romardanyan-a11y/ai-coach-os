@@ -34,11 +34,13 @@ const criticalCss = `
     --shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.08);
     --shadow-border-hover: 0 0 0 1px rgba(255, 255, 255, 0.13);
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html {
     background: var(--background);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+    -webkit-overflow-scrolling: touch;
   }
   body {
     min-height: 100vh;
@@ -250,15 +252,15 @@ const criticalCss = `
     }
   }
   @media (max-width: 480px) {
-    main { padding: 10px; }
+    main { padding: 0; }
     .coach-phone {
-      min-height: calc(100vh - 20px);
-      border-radius: 24px;
-      padding: 10px 16px 14px;
+      min-height: 100vh;
+      border-radius: 0;
+      border: 0;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
     }
-    .coach-auth-shell {
-      margin-top: 34px;
-    }
+    /* On a real phone the OS already shows the status bar; hide the mock one. */
+    .coach-status { display: none !important; }
   }
 `;
 

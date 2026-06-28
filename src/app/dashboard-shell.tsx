@@ -2057,51 +2057,31 @@ function TrainerHome({
       </div>
 
       <div className="mt-5 grid grid-cols-4 gap-1 rounded-lg bg-[#0e0e0e] p-1">
-        <button
-          className={`h-11 rounded-md text-sm font-semibold transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] ${
-            view === "clients"
-              ? "bg-[#d4ff00] text-[#171e00]"
-              : "text-[#8e8e93]"
-          }`}
-          type="button"
-          onClick={() => onViewChange("clients")}
-        >
-          Клиенты
-        </button>
-        <button
-          className={`h-11 rounded-md text-sm font-semibold transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] ${
-            view === "workout"
-              ? "bg-[#d4ff00] text-[#171e00]"
-              : "text-[#8e8e93]"
-          }`}
-          type="button"
-          onClick={() => onViewChange("workout")}
-        >
-          Тренировка
-        </button>
-        <button
-          className={`flex h-11 items-center justify-center gap-1 rounded-md text-sm font-semibold transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] ${
-            view === "ai"
-              ? "bg-[#00e5ff] text-[#062023]"
-              : "text-[#8e8e93]"
-          }`}
-          type="button"
-          onClick={() => onViewChange("ai")}
-        >
-          <Sparkles className="h-4 w-4" aria-hidden />
-          AI
-        </button>
-        <button
-          className={`h-11 rounded-md text-sm font-semibold transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] ${
-            view === "library"
-              ? "bg-[#d4ff00] text-[#171e00]"
-              : "text-[#8e8e93]"
-          }`}
-          type="button"
-          onClick={() => onViewChange("library")}
-        >
-          Техника
-        </button>
+        {(
+          [
+            { id: "clients", label: "Клиенты", icon: false },
+            { id: "workout", label: "Тренировка", icon: false },
+            { id: "ai", label: "AI", icon: true },
+            { id: "library", label: "Техника", icon: false },
+          ] as const
+        ).map((tab) => {
+          const active = view === tab.id;
+          const activeClass =
+            tab.id === "ai" ? "bg-[#00e5ff] text-[#062023]" : "bg-[#d4ff00] text-[#171e00]";
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onViewChange(tab.id)}
+              className={`flex h-11 min-w-0 items-center justify-center gap-1 rounded-md px-1 text-xs font-semibold transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] ${
+                active ? activeClass : "text-[#8e8e93]"
+              }`}
+            >
+              {tab.icon ? <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden /> : null}
+              <span className="truncate">{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {view === "clients" ? (

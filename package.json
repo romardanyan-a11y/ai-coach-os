@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
     "db:reset": "prisma migrate reset --force",

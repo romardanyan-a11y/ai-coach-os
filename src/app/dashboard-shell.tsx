@@ -23,6 +23,7 @@ import {
 import { FormEvent, ReactNode, useState } from "react";
 import { BillingScreen } from "./_components/billing-screen";
 import { BottomNav } from "./_components/bottom-nav";
+import { SetRow, type SetPatch } from "./_components/set-row";
 import { SwipeToDelete } from "./_components/swipe-to-delete";
 import { TechniqueVideo } from "./_components/technique-video";
 import { TelegramInit } from "./_components/telegram-init";
@@ -1222,6 +1223,75 @@ export function DashboardShell({
     setWorkoutPending(false);
   }
 
+  async function updateWorkoutSet(
+    setId: string,
+    patch: {
+      actualWeightKg?: number | null;
+      actualReps?: number | null;
+      rpe?: number | null;
+    },
+  ) {
+    if (offlineDemo && activeWorkout) {
+      setActiveWorkout({
+        ...activeWorkout,
+        exercises: activeWorkout.exercises.map((exercise) => ({
+          ...exercise,
+          sets: exercise.sets.map((set) =>
+            set.id === setId ? { ...set, ...patch } : set,
+          ),
+        })),
+      });
+      return;
+    }
+
+    const response = await fetch(`/api/workout-sets/${setId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    const json = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      setMessage(json?.error?.message ?? "Не удалось обновить подход.");
+      return;
+    }
+
+    setActiveWorkout(json.data.workout);
+    setWorkoutHistory((current) =>
+      current.map((item) =>
+        item.id === json.data.workout.id ? json.data.workout : item,
+      ),
+    );
+  }
+
+  async function deleteWorkoutSet(setId: string) {
+    if (offlineDemo && activeWorkout) {
+      setActiveWorkout({
+        ...activeWorkout,
+        exercises: activeWorkout.exercises.map((exercise) => ({
+          ...exercise,
+          sets: exercise.sets.filter((set) => set.id !== setId),
+        })),
+      });
+      return;
+    }
+
+    const response = await fetch(`/api/workout-sets/${setId}`, { method: "DELETE" });
+    const json = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      setMessage(json?.error?.message ?? "Не удалось удалить подход.");
+      return;
+    }
+
+    setActiveWorkout(json.data.workout);
+    setWorkoutHistory((current) =>
+      current.map((item) =>
+        item.id === json.data.workout.id ? json.data.workout : item,
+      ),
+    );
+  }
+
   async function addSetMedia(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -1685,6 +1755,8 @@ export function DashboardShell({
               onAddExercise={addExercise}
               onAddExerciseTechniqueMedia={addExerciseTechniqueMedia}
               onAddSet={addSet}
+              onUpdateSet={updateWorkoutSet}
+              onDeleteSet={deleteWorkoutSet}
               onAddSetMedia={addSetMedia}
               onCancelWorkout={cancelWorkout}
               onCompleteWorkout={completeWorkout}
@@ -1947,6 +2019,8 @@ function TrainerHome({
   onAddExercise,
   onAddExerciseTechniqueMedia,
   onAddSet,
+  onUpdateSet,
+  onDeleteSet,
   onAddSetMedia,
   onCancelWorkout,
   onCompleteWorkout,
@@ -1989,6 +2063,8 @@ function TrainerHome({
   onAddExercise: (exerciseId: string) => void;
   onAddExerciseTechniqueMedia: (event: FormEvent<HTMLFormElement>) => void;
   onAddSet: (event: FormEvent<HTMLFormElement>) => void;
+  onUpdateSet: (setId: string, patch: SetPatch) => void;
+  onDeleteSet: (setId: string) => void;
   onAddSetMedia: (event: FormEvent<HTMLFormElement>) => void;
   onCancelWorkout: (workout: WorkoutView) => void;
   onCompleteWorkout: () => void;
@@ -2082,6 +2158,8 @@ function TrainerHome({
           onAddExercise={onAddExercise}
           onAddExerciseTechniqueMedia={onAddExerciseTechniqueMedia}
           onAddSet={onAddSet}
+          onUpdateSet={onUpdateSet}
+          onDeleteSet={onDeleteSet}
           onAddSetMedia={onAddSetMedia}
           onCancelWorkout={onCancelWorkout}
           onCompleteWorkout={onCompleteWorkout}
@@ -2782,6 +2860,8 @@ function WorkoutPanel({
   onAddExercise,
   onAddExerciseTechniqueMedia,
   onAddSet,
+  onUpdateSet,
+  onDeleteSet,
   onAddSetMedia,
   onCancelWorkout,
   onCompleteWorkout,
@@ -2807,6 +2887,8 @@ function WorkoutPanel({
   onAddExercise: (exerciseId: string) => void;
   onAddExerciseTechniqueMedia: (event: FormEvent<HTMLFormElement>) => void;
   onAddSet: (event: FormEvent<HTMLFormElement>) => void;
+  onUpdateSet: (setId: string, patch: SetPatch) => void;
+  onDeleteSet: (setId: string) => void;
   onAddSetMedia: (event: FormEvent<HTMLFormElement>) => void;
   onCancelWorkout: (workout: WorkoutView) => void;
   onCompleteWorkout: () => void;
@@ -3316,57 +3398,13 @@ function WorkoutPanel({
                     <p className="text-sm text-[#8e8e93]">Подходов пока нет</p>
                   ) : (
                     item.sets.map((set) => (
-                      <div
+                      <SetRow
                         key={set.id}
-                        className="rounded-lg border border-[#2c2c2e] bg-[#1e2127] px-3 py-2 text-sm"
-                      >
-                        <div className="grid grid-cols-[44px_1fr_70px] items-center gap-2">
-                          <span className="coach-data text-[#8e8e93]">
-                            #{set.setIndex}
-                          </span>
-                          <span className="coach-data text-[#e5e2e1]">
-                            {set.actualWeightKg ?? 0} кг x {set.actualReps ?? 0}
-                          </span>
-                          <span className="coach-data text-right text-[#c5c9ac]">
-                            RPE {set.rpe ?? "-"}
-                          </span>
-                        </div>
-                        {set.media?.length ? (
-                          <div className="mt-2 space-y-2 border-t border-[#2c2c2e] pt-2">
-                            {set.media.map((media) => (
-                              <div
-                                key={media.id}
-                                className="rounded-md bg-[#0e0e0e] px-3 py-2"
-                              >
-                                {media.externalUrl ? (
-                                  <a
-                                    className="text-xs font-semibold text-[#00e5ff] underline-offset-4 hover:underline"
-                                    href={media.externalUrl}
-                                    rel="noreferrer"
-                                    target="_blank"
-                                  >
-                                    Открыть видео техники
-                                  </a>
-                                ) : (
-                                  <span className="text-xs font-semibold text-[#00e5ff]">
-                                    Видео техники
-                                  </span>
-                                )}
-                                {media.caption ? (
-                                  <p className="mt-1 text-xs text-[#c5c9ac]">
-                                    {media.caption}
-                                  </p>
-                                ) : null}
-                                {media.coachNote ? (
-                                  <p className="mt-1 text-xs leading-5 text-[#8e8e93]">
-                                    {media.coachNote}
-                                  </p>
-                                ) : null}
-                              </div>
-                            ))}
-                          </div>
-                        ) : null}
-                      </div>
+                        set={set}
+                        disabled={workoutPending}
+                        onSave={(patch) => onUpdateSet(set.id, patch)}
+                        onDelete={() => onDeleteSet(set.id)}
+                      />
                     ))
                   )}
                 </div>

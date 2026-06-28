@@ -31,6 +31,19 @@ export const addWorkoutSetSchema = z.object({
   notes: z.string().trim().max(1000).optional().nullable(),
 });
 
+export const updateWorkoutSetSchema = z
+  .object({
+    actualWeightKg: z.coerce.number().min(0).max(1000).optional().nullable(),
+    actualReps: z.coerce.number().int().min(0).max(500).optional().nullable(),
+    rpe: z.coerce.number().min(1).max(10).optional().nullable(),
+    rir: z.coerce.number().min(0).max(10).optional().nullable(),
+    completed: z.boolean().optional(),
+    notes: z.string().trim().max(1000).optional().nullable(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "No fields to update.",
+  });
+
 export const addWorkoutSetMediaSchema = z.object({
   externalUrl: z.string().trim().url().max(2000),
   source: z

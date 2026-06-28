@@ -8,7 +8,26 @@
 
 ---
 
-## Вариант A. Vercel + Neon (публичная ссылка для телефона)
+## Вариант A0. Только с телефона (без компьютера)
+
+Схема и сиды накатываются автоматически в сборке Vercel (скрипт `vercel-build`:
+`prisma generate && prisma db push && seed && next build`), поэтому компьютер не нужен.
+
+1. **Neon**: на neon.tech создай проект, скопируй connection string (`DATABASE_URL`).
+2. **Vercel** (vercel.com в браузере телефона): Add New → Project → импортируй
+   репозиторий `ai-coach-os`.
+   - **Settings → Git → Production Branch**: укажи рабочую ветку
+     `claude/continuation-qm286l` (или смёрж её в `main` на GitHub с телефона).
+   - **Environment Variables**:
+     - `DATABASE_URL` = строка из Neon
+     - `SESSION_SECRET` = любая длинная строка (можно ту, что прислал ассистент)
+     - опц.: `OPENAI_API_KEY`, `CRON_SECRET`, `APP_URL`
+3. **Deploy**. Сборка сама создаст таблицы и зальёт данные.
+4. Открой `https://<project>.vercel.app` с телефона → регистрация по email.
+
+---
+
+## Вариант A. Vercel + Neon (с компьютера для провижининга БД)
 
 1. **Neon** (бесплатный Postgres): создай проект на https://neon.tech и скопируй
    connection string — это `DATABASE_URL`.

@@ -2,6 +2,11 @@ import { z } from "zod";
 import { fail, ok } from "@/server/api/responses";
 import { parseWorkoutTextWithAi } from "@/server/ai/workout-ai-parser";
 import { requireSession } from "@/server/auth/require-session";
+import {
+  checkUsageEntitlement,
+  entitlementBlockedResponse,
+  startOfMonthUtc,
+} from "@/server/billing/guard";
 import { prisma } from "@/server/db";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +40,24 @@ export async function POST(request: Request) {
 
   if (!client) {
     return fail("NOT_FOUND", "Client not found.", { status: 404 });
+  }
+
+  const monthlyParses = await prisma.aiRequest.count({
+    where: {
+      tenantId: auth.session.tenant.id,
+      type: "parse_text",
+      createdAt: { gte: startOfMonthUtc() },
+    },
+  });
+  const usage = await checkUsageEntitlement(
+    auth.session.tenant.id,
+    "ai_text_parse_monthly_limit",
+    monthlyParses,
+  );
+  if (!usage.allowed) {
+    return entitlementBlockedResponse(
+      `Достигнут месячный лимит разборов текста (${usage.limit}). Обновите тариф для большего объёма.`,
+    );
   }
 
   const exercises = await prisma.exercise.findMany({

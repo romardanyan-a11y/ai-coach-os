@@ -3,6 +3,11 @@ import { normalizeGoal } from "@/domain/training/principles";
 import { fail, ok } from "@/server/api/responses";
 import { generateWorkout } from "@/server/ai/workout-generator";
 import { requireSession } from "@/server/auth/require-session";
+import {
+  checkUsageEntitlement,
+  entitlementBlockedResponse,
+  startOfMonthUtc,
+} from "@/server/billing/guard";
 import { prisma } from "@/server/db";
 import { buildClientReadiness, type ReadinessSetInput } from "@/server/progress/readiness";
 import {
@@ -49,6 +54,26 @@ export async function POST(request: Request) {
 
   if (!client) {
     return fail("NOT_FOUND", "Client not found.", { status: 404 });
+  }
+
+  const monthlyGenerations = await prisma.aiRequest.count({
+    where: {
+      tenantId,
+      type: "generate_workout",
+      createdAt: { gte: startOfMonthUtc() },
+    },
+  });
+  const usage = await checkUsageEntitlement(
+    tenantId,
+    "ai_workout_generation_monthly_limit",
+    monthlyGenerations,
+  );
+  if (!usage.allowed) {
+    return entitlementBlockedResponse(
+      usage.limit === 0
+        ? "Генерация тренировок ИИ доступна на платных тарифах. Обновите план."
+        : `Достигнут месячный лимит генераций тренировок (${usage.limit}). Обновите тариф.`,
+    );
   }
 
   const exercises = await prisma.exercise.findMany({

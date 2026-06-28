@@ -1,5 +1,6 @@
 import { fail, ok } from "@/server/api/responses";
 import { requireSession } from "@/server/auth/require-session";
+import { checkUsageEntitlement, entitlementBlockedResponse } from "@/server/billing/guard";
 import {
   createClientSchema,
   listClientsQuerySchema,
@@ -63,6 +64,17 @@ export async function POST(request: Request) {
 
   if (!result.success) {
     return fail("BAD_REQUEST", "Invalid client payload.");
+  }
+
+  const tenantId = auth.session.tenant.id;
+  const activeClients = await prisma.client.count({
+    where: { tenantId, status: "active" },
+  });
+  const usage = await checkUsageEntitlement(tenantId, "max_clients", activeClients);
+  if (!usage.allowed) {
+    return entitlementBlockedResponse(
+      `Достигнут лимит клиентов для плана (${usage.limit}). Обновите тариф, чтобы добавить больше.`,
+    );
   }
 
   const data = result.data;

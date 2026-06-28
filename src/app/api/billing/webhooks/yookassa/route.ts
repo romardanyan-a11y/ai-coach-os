@@ -1,8 +1,10 @@
+import { planDefinition } from "@/domain/billing/entitlements";
 import { applySubscriptionTransition } from "@/domain/billing/subscription";
 import type { BillingEvent, BillingInterval } from "@/domain/billing/provider";
 import { fail, ok } from "@/server/api/responses";
 import { resolveTenantSubscription } from "@/server/billing/service";
 import { parseYookassaWebhook } from "@/server/billing/yookassa";
+import { notifyTenantOwner } from "@/server/telegram/notifications";
 import { prisma } from "@/server/db";
 
 export const dynamic = "force-dynamic";
@@ -133,6 +135,12 @@ async function activateSubscription(tenantId: string, event: BillingEvent, payme
     data: { subscriptionId },
   });
 
+  // Best-effort: notify the coach their subscription is active.
+  await notifyTenantOwner(tenantId, "payment_succeeded", {
+    planName: planDefinition(next.planCode).name,
+    periodEnd: next.currentPeriodEnd?.toISOString() ?? null,
+  });
+
   if (event.providerPaymentMethodId) {
     await prisma.paymentMethod.upsert({
       where: {
@@ -166,4 +174,8 @@ async function applyNonSuccessTransition(tenantId: string, event: BillingEvent) 
     where: { id: resolved.subscriptionId },
     data: { status: next.status, cancelAtPeriodEnd: next.cancelAtPeriodEnd },
   });
+
+  if (event.type === "payment_failed") {
+    await notifyTenantOwner(tenantId, "payment_failed");
+  }
 }

@@ -10,6 +10,7 @@ const envSchema = z.object({
   YOOKASSA_SHOP_ID: z.string().optional(),
   YOOKASSA_SECRET_KEY: z.string().optional(),
   CRON_SECRET: z.string().optional(),
+  APP_URL: z.string().url().optional(),
 });
 
 export const env = envSchema.parse({
@@ -22,4 +23,5 @@ export const env = envSchema.parse({
   YOOKASSA_SHOP_ID: process.env.YOOKASSA_SHOP_ID || undefined,
   YOOKASSA_SECRET_KEY: process.env.YOOKASSA_SECRET_KEY || undefined,
   CRON_SECRET: process.env.CRON_SECRET || undefined,
+  APP_URL: process.env.APP_URL || undefined,
 });

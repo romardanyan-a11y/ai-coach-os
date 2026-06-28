@@ -1862,7 +1862,7 @@ export function DashboardShell({
               {stats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-lg border border-[#2c2c2e] bg-[#1e2127] p-4"
+                  className="rounded-2xl border border-[#2c2c2e] bg-[#1e2127] p-4"
                 >
                   <stat.icon className="h-5 w-5 text-[#d4ff00]" aria-hidden />
                   <div className="coach-data mt-5 text-2xl font-bold">
@@ -1876,7 +1876,7 @@ export function DashboardShell({
             </div>
           </div>
           <div className="grid grid-cols-[1.1fr_0.9fr] gap-4">
-            <div className="rounded-lg border border-[#2c2c2e] bg-[#1e2127] p-5">
+            <div className="rounded-2xl border border-[#2c2c2e] bg-[#1e2127] p-5">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs uppercase tracking-[0.18em] text-[#8e8e93]">
                   Active athlete
@@ -1908,7 +1908,7 @@ export function DashboardShell({
                 <MetricTile label="Сеты" value={String(totalLoggedSets)} />
               </div>
             </div>
-            <div className="coach-glass rounded-lg border border-[#2c2c2e] p-5">
+            <div className="coach-glass rounded-2xl border border-[#2c2c2e] p-5">
               <div className="flex items-center justify-between">
                 <span className="text-xs uppercase tracking-[0.18em] text-[#8e8e93]">
                   Live workout
@@ -1925,7 +1925,7 @@ export function DashboardShell({
                     )} подходов`
                   : "Начните тренировку, добавьте упражнения и фиксируйте подходы в плотном логере."}
               </p>
-              <div className="mt-6 rounded-lg border border-[#31484d] bg-[#071417] p-4">
+              <div className="mt-6 rounded-2xl border border-[#31484d] bg-[#071417] p-4">
                 <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[#00e5ff]">
                   <Sparkles className="h-4 w-4" aria-hidden />
                   AI parser
@@ -2176,7 +2176,7 @@ function TrainerHome({
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="rounded-lg border border-[#2c2c2e] bg-[#131313] p-3"
+            className="rounded-2xl border border-[#2c2c2e] bg-[#131313] p-3"
           >
             <stat.icon className="h-4 w-4 text-[#d4ff00]" aria-hidden />
             <div className="mt-4 text-xl font-semibold">{stat.value}</div>
@@ -2286,7 +2286,7 @@ function TechniqueLibraryPanel({
 
   return (
     <section className="mt-5 flex-1 space-y-4">
-      <section className="rounded-lg bg-[#131313] p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
+      <section className="rounded-2xl bg-[#131313] p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -2312,7 +2312,7 @@ function TechniqueLibraryPanel({
             <Field name="exerciseQuery" placeholder="Найти упражнение" />
             <button
               aria-label="Найти упражнение"
-              className="grid h-12 place-items-center rounded-lg bg-[#d4ff00] text-[#171e00] transition-[scale,background-color] duration-150 ease-out active:scale-[0.96]"
+              className="grid h-12 place-items-center rounded-2xl bg-[#d4ff00] text-[#171e00] transition-[scale,background-color] duration-150 ease-out active:scale-[0.96]"
               disabled={workoutPending}
             >
               <Search className="h-5 w-5" aria-hidden />
@@ -2321,7 +2321,7 @@ function TechniqueLibraryPanel({
         </form>
 
         {message ? (
-          <div className="mt-3 rounded-lg border border-[#5f2724] bg-[#251615] px-4 py-3 text-sm text-[#ffb4ab]">
+          <div className="mt-3 rounded-2xl border border-[#5f2724] bg-[#251615] px-4 py-3 text-sm text-[#ffb4ab]">
             {message}
           </div>
         ) : null}
@@ -2329,7 +2329,7 @@ function TechniqueLibraryPanel({
 
       {exerciseResults.length > 0 ? (
         <form
-          className="rounded-lg bg-[#071417] p-4 shadow-[0_0_0_1px_rgba(0,229,255,0.14)]"
+          className="rounded-2xl bg-[#071417] p-4 shadow-[0_0_0_1px_rgba(0,229,255,0.14)]"
           onSubmit={onAddExerciseTechniqueMedia}
         >
           <div className="flex items-center justify-between gap-3">
@@ -2337,7 +2337,7 @@ function TechniqueLibraryPanel({
             <Video className="h-5 w-5 text-[#00e5ff]" aria-hidden />
           </div>
           <select
-            className="mt-3 h-12 w-full rounded-lg border border-[#31484d] bg-[#0e0e0e] px-4 text-sm text-[#e5e2e1] outline-none focus:border-[#00e5ff]"
+            className="mt-3 h-12 w-full rounded-2xl border border-[#31484d] bg-[#0e0e0e] px-4 text-sm text-[#e5e2e1] outline-none focus:border-[#00e5ff]"
             defaultValue={selectedExerciseId}
             name="exerciseId"
           >
@@ -2352,7 +2352,7 @@ function TechniqueLibraryPanel({
             <Field name="techniqueTitle" placeholder="Название" />
           </div>
           <button
-            className="mt-3 h-12 w-full rounded-lg bg-[#00e5ff] text-sm font-bold text-[#001f24] transition-[scale,background-color] duration-150 ease-out active:scale-[0.96]"
+            className="mt-3 h-12 w-full rounded-2xl bg-[#00e5ff] text-sm font-bold text-[#001f24] transition-[scale,background-color] duration-150 ease-out active:scale-[0.96]"
             disabled={workoutPending}
           >
             Сохранить эталон
@@ -2362,7 +2362,7 @@ function TechniqueLibraryPanel({
 
       <div className="space-y-3">
         {exerciseResults.length === 0 ? (
-          <div className="rounded-lg bg-[#131313] p-4 text-sm text-[#8e8e93] shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
+          <div className="rounded-2xl bg-[#131313] p-4 text-sm text-[#8e8e93] shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
             Найдите упражнение, чтобы добавить эталон техники.
           </div>
         ) : (
@@ -2374,7 +2374,7 @@ function TechniqueLibraryPanel({
             return (
               <article
                 key={exercise.id}
-                className="rounded-lg bg-[#131313] p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
+                className="rounded-2xl bg-[#131313] p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -2398,7 +2398,7 @@ function TechniqueLibraryPanel({
                 <div className="mt-3 grid gap-2">
                   <TechniqueVideo media={primaryMedia} />
                   <button
-                    className="h-11 rounded-lg border border-[#444932] text-sm font-bold text-[#e5e2e1] transition-[scale,border-color,color] duration-150 ease-out active:scale-[0.96] disabled:border-[#2c2c2e] disabled:text-[#5f6350]"
+                    className="h-11 rounded-2xl border border-[#444932] text-sm font-bold text-[#e5e2e1] transition-[scale,border-color,color] duration-150 ease-out active:scale-[0.96] disabled:border-[#2c2c2e] disabled:text-[#5f6350]"
                     disabled={!activeWorkout || workoutPending}
                     onClick={() => {
                       onAddExercise(exercise.id);
@@ -2485,7 +2485,7 @@ function ClientsPanel({
   return (
     <>
       <form
-        className="mt-5 rounded-lg border border-[#2c2c2e] bg-[#1e2127] p-4"
+        className="mt-5 rounded-2xl border border-[#2c2c2e] bg-[#1e2127] p-4"
         onSubmit={onCreateClient}
       >
         <div className="mb-4 flex items-center justify-between">
@@ -2501,12 +2501,12 @@ function ClientsPanel({
           </div>
         </div>
         {message ? (
-          <div className="mt-3 rounded-lg border border-[#5f2724] bg-[#251615] px-4 py-3 text-sm text-[#ffb4ab]">
+          <div className="mt-3 rounded-2xl border border-[#5f2724] bg-[#251615] px-4 py-3 text-sm text-[#ffb4ab]">
             {message}
           </div>
         ) : null}
         <button
-          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#d4ff00] text-sm font-bold text-[#171e00] disabled:bg-[#5f6350]"
+          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#d4ff00] text-sm font-bold text-[#171e00] disabled:bg-[#5f6350]"
           disabled={clientPending}
         >
           {clientPending ? (
@@ -2518,7 +2518,7 @@ function ClientsPanel({
       </form>
 
       {selectedClient ? (
-        <section className="mt-5 rounded-lg border border-[#2c2c2e] bg-[#131313] p-4">
+        <section className="mt-5 rounded-2xl border border-[#2c2c2e] bg-[#131313] p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs uppercase tracking-[0.18em] text-[#d4ff00]">
@@ -2554,7 +2554,7 @@ function ClientsPanel({
             <MetricTile label="Подх." value={String(totalSets)} />
           </div>
 
-          <div className="mt-4 grid grid-cols-[1fr_auto] gap-3 rounded-lg border border-[#444932] bg-[#1c1f14] p-3">
+          <div className="mt-4 grid grid-cols-[1fr_auto] gap-3 rounded-2xl border border-[#444932] bg-[#1c1f14] p-3">
             <div>
               <div className="text-xs uppercase tracking-[0.16em] text-[#8e8e93]">
                 Readiness
@@ -2575,7 +2575,7 @@ function ClientsPanel({
             <StatusPill tone={insight.tone}>{insight.label}</StatusPill>
           </div>
 
-          <section className="mt-4 rounded-lg border border-[#5f2724] bg-[#251615] p-3">
+          <section className="mt-4 rounded-2xl border border-[#5f2724] bg-[#251615] p-3">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-lg font-semibold">Ограничения</h3>
@@ -2636,7 +2636,7 @@ function ClientsPanel({
             ) : null}
           </section>
 
-          <section className="mt-4 rounded-lg border border-[#2c2c2e] bg-[#1e2127] p-3">
+          <section className="mt-4 rounded-2xl border border-[#2c2c2e] bg-[#1e2127] p-3">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-lg font-semibold">Замеры</h3>
@@ -2706,7 +2706,7 @@ function ClientsPanel({
                 {bodyMeasurements.slice(0, 4).map((measurement) => (
                   <div
                     key={measurement.id}
-                    className="grid grid-cols-[64px_1fr_auto] items-center gap-2 rounded-lg bg-[#131313] px-3 py-2 text-sm"
+                    className="grid grid-cols-[64px_1fr_auto] items-center gap-2 rounded-2xl bg-[#131313] px-3 py-2 text-sm"
                   >
                     <span className="coach-data text-xs text-[#8e8e93]">
                       {formatDate(measurement.measuredAt)}
@@ -2727,7 +2727,7 @@ function ClientsPanel({
           </section>
 
           <form
-            className="mt-4 grid gap-3 rounded-lg border border-[#2c2c2e] bg-[#1e2127] p-3"
+            className="mt-4 grid gap-3 rounded-2xl border border-[#2c2c2e] bg-[#1e2127] p-3"
             onSubmit={onUpdateClient}
           >
             <Field
@@ -2755,19 +2755,19 @@ function ClientsPanel({
               placeholder="Вес"
             />
             <textarea
-              className="min-h-20 w-full resize-none rounded-lg border border-[#353534] bg-[#0e0e0e] px-4 py-3 text-sm text-[#e5e2e1] outline-none placeholder:text-[#8e8e93] focus:border-[#d4ff00]"
+              className="min-h-20 w-full resize-none rounded-2xl border border-[#353534] bg-[#0e0e0e] px-4 py-3 text-sm text-[#e5e2e1] outline-none placeholder:text-[#8e8e93] focus:border-[#d4ff00]"
               defaultValue={selectedClient.notes ?? ""}
               name="notes"
               placeholder="Заметки"
             />
             <button
-              className="h-11 rounded-lg bg-[#d4ff00] text-sm font-bold text-[#171e00] disabled:bg-[#5f6350]"
+              className="h-11 rounded-2xl bg-[#d4ff00] text-sm font-bold text-[#171e00] disabled:bg-[#5f6350]"
               disabled={clientPending}
             >
               {clientPending ? "Сохраняем..." : "Сохранить профиль"}
             </button>
             <button
-              className="h-11 rounded-lg border border-[#5f2724] text-sm font-bold text-[#ffb4ab] disabled:border-[#5f6350] disabled:text-[#5f6350]"
+              className="h-11 rounded-2xl border border-[#5f2724] text-sm font-bold text-[#ffb4ab] disabled:border-[#5f6350] disabled:text-[#5f6350]"
               disabled={clientPending}
               onClick={() => onArchiveClient(selectedClient.id)}
               type="button"
@@ -2776,7 +2776,7 @@ function ClientsPanel({
             </button>
           </form>
 
-          <div className="mt-4 rounded-lg border border-[#2c2c2e] bg-[#1e2127] p-3">
+          <div className="mt-4 rounded-2xl border border-[#2c2c2e] bg-[#1e2127] p-3">
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm font-semibold">Последние тренировки</span>
               <span className="text-xs text-[#8e8e93]">
@@ -2820,7 +2820,7 @@ function ClientsPanel({
         <h2 className="mb-3 text-lg font-semibold">Клиенты</h2>
         <div className="space-y-3">
           {clients.length === 0 ? (
-            <div className="rounded-lg border border-[#2c2c2e] bg-[#131313] p-5 text-sm leading-5 text-[#8e8e93]">
+            <div className="rounded-2xl border border-[#2c2c2e] bg-[#131313] p-5 text-sm leading-5 text-[#8e8e93]">
               Список пуст. Добавьте первого клиента, и здесь появится его карточка.
             </div>
           ) : (
@@ -2873,7 +2873,7 @@ function ClientsPanel({
 
 function MetricTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-[#2c2c2e] bg-[#1e2127] p-3">
+    <div className="rounded-2xl border border-[#2c2c2e] bg-[#1e2127] p-3">
       <div className="coach-data text-lg font-semibold">{value}</div>
       <div className="mt-1 text-[11px] uppercase tracking-[0.14em] text-[#8e8e93]">
         {label}
@@ -2974,7 +2974,7 @@ function WorkoutPanel({
   return (
     <section className="mt-5 flex-1 space-y-4">
       <form
-        className="rounded-lg border border-[#2c2c2e] bg-[#1e2127] p-4"
+        className="rounded-2xl border border-[#2c2c2e] bg-[#1e2127] p-4"
         onSubmit={onCreateWorkout}
       >
         <div className="mb-4 flex items-center justify-between">
@@ -2982,7 +2982,7 @@ function WorkoutPanel({
           <Dumbbell className="h-5 w-5 text-[#d4ff00]" aria-hidden />
         </div>
         <select
-          className="h-12 w-full rounded-lg border border-[#353534] bg-[#0e0e0e] px-4 text-sm text-[#e5e2e1] outline-none focus:border-[#d4ff00]"
+          className="h-12 w-full rounded-2xl border border-[#353534] bg-[#0e0e0e] px-4 text-sm text-[#e5e2e1] outline-none focus:border-[#d4ff00]"
           value={selectedClientId}
           onChange={(event) => onSelectClient(event.target.value)}
         >
@@ -3009,13 +3009,13 @@ function WorkoutPanel({
           placeholder="Заметка (необязательно)"
         />
         {message ? (
-          <div className="mt-3 rounded-lg border border-[#5f2724] bg-[#251615] px-4 py-3 text-sm text-[#ffb4ab]">
+          <div className="mt-3 rounded-2xl border border-[#5f2724] bg-[#251615] px-4 py-3 text-sm text-[#ffb4ab]">
             {message}
           </div>
         ) : null}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button
-            className="flex h-12 items-center justify-center gap-2 rounded-lg bg-[#d4ff00] text-sm font-bold text-[#171e00] disabled:bg-[#5f6350]"
+            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#d4ff00] text-sm font-bold text-[#171e00] disabled:bg-[#5f6350]"
             disabled={workoutPending}
             name="workoutMode"
             value="start"
@@ -3038,7 +3038,7 @@ function WorkoutPanel({
       </form>
 
       {workoutHistory.length > 0 ? (
-        <section className="rounded-lg border border-[#2c2c2e] bg-[#131313] p-4">
+        <section className="rounded-2xl border border-[#2c2c2e] bg-[#131313] p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-lg font-semibold">История</h2>
             <History className="h-5 w-5 text-[#d4ff00]" aria-hidden />
@@ -3053,7 +3053,7 @@ function WorkoutPanel({
               return (
                 <button
                   key={workout.id}
-                  className={`w-full rounded-lg border p-3 text-left transition ${
+                  className={`w-full rounded-2xl border p-3 text-left transition ${
                     activeWorkout?.id === workout.id
                       ? "border-[#d4ff00] bg-[#242817]"
                       : "border-[#2c2c2e] bg-[#1e2127]"
@@ -3092,7 +3092,7 @@ function WorkoutPanel({
 
       {activeWorkout ? (
         <>
-          <section className="rounded-lg border border-[#444932] bg-[#1c1f14] p-4">
+          <section className="rounded-2xl border border-[#444932] bg-[#1c1f14] p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
@@ -3131,7 +3131,7 @@ function WorkoutPanel({
             {activeWorkout.status === "planned" ? (
               <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
                 <button
-                  className="h-11 rounded-lg bg-[#d4ff00] text-sm font-bold text-[#171e00] disabled:bg-[#5f6350]"
+                  className="h-11 rounded-2xl bg-[#d4ff00] text-sm font-bold text-[#171e00] disabled:bg-[#5f6350]"
                   disabled={workoutPending}
                   onClick={() => onStartWorkout(activeWorkout)}
                   type="button"
@@ -3139,7 +3139,7 @@ function WorkoutPanel({
                   Начать запланированную
                 </button>
                 <button
-                  className="h-11 rounded-lg border border-[#ffb4ab] px-4 text-sm font-bold text-[#ffb4ab] disabled:border-[#5f6350] disabled:text-[#5f6350]"
+                  className="h-11 rounded-2xl border border-[#ffb4ab] px-4 text-sm font-bold text-[#ffb4ab] disabled:border-[#5f6350] disabled:text-[#5f6350]"
                   disabled={workoutPending}
                   onClick={() => onCancelWorkout(activeWorkout)}
                   type="button"
@@ -3151,7 +3151,7 @@ function WorkoutPanel({
           </section>
 
           <form
-            className="rounded-lg border border-[#31484d] bg-[#071417] p-4 shadow-[0_0_0_1px_rgba(0,229,255,0.08)]"
+            className="rounded-2xl border border-[#31484d] bg-[#071417] p-4 shadow-[0_0_0_1px_rgba(0,229,255,0.08)]"
             onSubmit={onParseWorkoutText}
           >
             <div className="flex items-center justify-between gap-3">
@@ -3159,12 +3159,12 @@ function WorkoutPanel({
               <Sparkles className="h-5 w-5 text-[#00e5ff]" aria-hidden />
             </div>
             <textarea
-              className="mt-3 min-h-24 w-full resize-none rounded-lg border border-[#31484d] bg-[#0e0e0e] px-4 py-3 text-sm text-[#e5e2e1] outline-none placeholder:text-[#8e8e93] focus:border-[#00e5ff]"
+              className="mt-3 min-h-24 w-full resize-none rounded-2xl border border-[#31484d] bg-[#0e0e0e] px-4 py-3 text-sm text-[#e5e2e1] outline-none placeholder:text-[#8e8e93] focus:border-[#00e5ff]"
               defaultValue="жим 50 на 8 три подхода, тяга верхнего 45 на 12 4 подхода rpe 8"
               name="workoutText"
             />
             <button
-              className="mt-3 h-12 w-full rounded-lg bg-[#00e5ff] text-sm font-bold text-[#001f24]"
+              className="mt-3 h-12 w-full rounded-2xl bg-[#00e5ff] text-sm font-bold text-[#001f24]"
               disabled={workoutPending}
             >
               Разобрать текст
@@ -3174,7 +3174,7 @@ function WorkoutPanel({
                 {parsedWorkout.exercises.map((exercise, index) => (
                   <div
                     key={`${exercise.exerciseNameRaw}-${index}`}
-                    className="rounded-lg border border-[#2c2c2e] bg-[#1e2127] p-3"
+                    className="rounded-2xl border border-[#2c2c2e] bg-[#1e2127] p-3"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-sm font-semibold">
@@ -3197,7 +3197,7 @@ function WorkoutPanel({
                   </p>
                 ))}
                 <button
-                  className="h-11 w-full rounded-lg bg-[#d4ff00] text-sm font-bold text-[#171e00]"
+                  className="h-11 w-full rounded-2xl bg-[#d4ff00] text-sm font-bold text-[#171e00]"
                   disabled={workoutPending}
                   onClick={onConfirmParsedWorkout}
                   type="button"
@@ -3209,14 +3209,14 @@ function WorkoutPanel({
           </form>
 
           <form
-            className="rounded-lg border border-[#2c2c2e] bg-[#131313] p-4"
+            className="rounded-2xl border border-[#2c2c2e] bg-[#131313] p-4"
             onSubmit={onSearchExercises}
           >
             <h2 className="text-lg font-semibold">Упражнение</h2>
             <div className="mt-3 flex gap-2">
               <Field name="exerciseQuery" placeholder="жим, тяга, румынка" />
               <button
-                className="h-12 rounded-lg bg-[#d4ff00] px-4 text-sm font-bold text-[#171e00]"
+                className="h-12 rounded-2xl bg-[#d4ff00] px-4 text-sm font-bold text-[#171e00]"
                 disabled={workoutPending}
               >
                 Найти
@@ -3233,7 +3233,7 @@ function WorkoutPanel({
                   return (
                     <div
                       key={exercise.id}
-                      className="rounded-lg bg-[#1e2127] shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
+                      className="rounded-2xl bg-[#1e2127] shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
                     >
                       <button
                         className="flex min-h-12 w-full items-center justify-between gap-3 px-3 py-3 text-left transition-[background-color] duration-150 ease-out active:scale-[0.96]"
@@ -3274,7 +3274,7 @@ function WorkoutPanel({
 
           {activeWorkout.exercises.length > 0 ? (
             <form
-              className="rounded-lg bg-[#131313] p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
+              className="rounded-2xl bg-[#131313] p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
               onSubmit={onAddExerciseTechniqueMedia}
             >
               <div className="flex items-start justify-between gap-3">
@@ -3287,7 +3287,7 @@ function WorkoutPanel({
                 <PlayCircle className="h-5 w-5 text-[#00e5ff]" aria-hidden />
               </div>
               <select
-                className="mt-3 h-12 w-full rounded-lg border border-[#353534] bg-[#0e0e0e] px-4 text-sm text-[#e5e2e1] outline-none focus:border-[#00e5ff]"
+                className="mt-3 h-12 w-full rounded-2xl border border-[#353534] bg-[#0e0e0e] px-4 text-sm text-[#e5e2e1] outline-none focus:border-[#00e5ff]"
                 name="exerciseId"
                 defaultValue={activeWorkout.exercises[0]?.exercise.id ?? ""}
               >
@@ -3306,7 +3306,7 @@ function WorkoutPanel({
                 <Field name="techniqueTitle" placeholder="Название" />
               </div>
               <button
-                className="mt-3 h-12 w-full rounded-lg bg-[#00e5ff] text-sm font-bold text-[#001f24] transition-[scale,background-color] duration-150 ease-out active:scale-[0.96]"
+                className="mt-3 h-12 w-full rounded-2xl bg-[#00e5ff] text-sm font-bold text-[#001f24] transition-[scale,background-color] duration-150 ease-out active:scale-[0.96]"
                 disabled={workoutPending}
               >
                 Сохранить эталон
@@ -3316,12 +3316,12 @@ function WorkoutPanel({
 
           {activeWorkout.exercises.length > 0 ? (
             <form
-              className="rounded-lg border border-[#2c2c2e] bg-[#131313] p-4"
+              className="rounded-2xl border border-[#2c2c2e] bg-[#131313] p-4"
               onSubmit={onAddSet}
             >
               <h2 className="text-lg font-semibold">Подход</h2>
               {exerciseHistory ? (
-                <div className="mt-3 rounded-lg border border-[#444932] bg-[#1c1f14] p-3">
+                <div className="mt-3 rounded-2xl border border-[#444932] bg-[#1c1f14] p-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-sm font-semibold">
@@ -3344,7 +3344,7 @@ function WorkoutPanel({
                 </div>
               ) : null}
               <select
-                className="mt-3 h-12 w-full rounded-lg border border-[#353534] bg-[#0e0e0e] px-4 text-sm text-[#e5e2e1] outline-none focus:border-[#d4ff00]"
+                className="mt-3 h-12 w-full rounded-2xl border border-[#353534] bg-[#0e0e0e] px-4 text-sm text-[#e5e2e1] outline-none focus:border-[#d4ff00]"
                 value={selectedWorkoutExerciseId}
                 onChange={(event) => onSelectWorkoutExercise(event.target.value)}
               >
@@ -3361,7 +3361,7 @@ function WorkoutPanel({
                 <Field name="rpe" placeholder="RPE" inputMode="decimal" />
               </div>
               <button
-                className="mt-4 h-12 w-full rounded-lg bg-[#d4ff00] text-sm font-bold text-[#171e00]"
+                className="mt-4 h-12 w-full rounded-2xl bg-[#d4ff00] text-sm font-bold text-[#171e00]"
                 disabled={workoutPending}
               >
                 Добавить подход
@@ -3371,7 +3371,7 @@ function WorkoutPanel({
 
           {loggedSets.length > 0 ? (
             <form
-              className="rounded-lg border border-[#31484d] bg-[#071417] p-4 shadow-[0_0_0_1px_rgba(0,229,255,0.08)]"
+              className="rounded-2xl border border-[#31484d] bg-[#071417] p-4 shadow-[0_0_0_1px_rgba(0,229,255,0.08)]"
               onSubmit={onAddSetMedia}
             >
               <div className="flex items-start justify-between gap-3">
@@ -3386,7 +3386,7 @@ function WorkoutPanel({
                 </span>
               </div>
               <select
-                className="mt-3 h-12 w-full rounded-lg border border-[#31484d] bg-[#0e0e0e] px-4 text-sm text-[#e5e2e1] outline-none focus:border-[#00e5ff]"
+                className="mt-3 h-12 w-full rounded-2xl border border-[#31484d] bg-[#0e0e0e] px-4 text-sm text-[#e5e2e1] outline-none focus:border-[#00e5ff]"
                 name="setId"
                 defaultValue={loggedSets[loggedSets.length - 1]?.id ?? ""}
               >
@@ -3405,12 +3405,12 @@ function WorkoutPanel({
                 <Field name="caption" placeholder="Подпись" />
               </div>
               <textarea
-                className="mt-3 min-h-20 w-full resize-none rounded-lg border border-[#31484d] bg-[#0e0e0e] px-4 py-3 text-sm text-[#e5e2e1] outline-none placeholder:text-[#8e8e93] focus:border-[#00e5ff]"
+                className="mt-3 min-h-20 w-full resize-none rounded-2xl border border-[#31484d] bg-[#0e0e0e] px-4 py-3 text-sm text-[#e5e2e1] outline-none placeholder:text-[#8e8e93] focus:border-[#00e5ff]"
                 name="coachNote"
                 placeholder="Заметка по технике"
               />
               <button
-                className="mt-3 h-12 w-full rounded-lg bg-[#00e5ff] text-sm font-bold text-[#001f24]"
+                className="mt-3 h-12 w-full rounded-2xl bg-[#00e5ff] text-sm font-bold text-[#001f24]"
                 disabled={workoutPending}
               >
                 Прикрепить видео
@@ -3428,7 +3428,7 @@ function WorkoutPanel({
               return (
                 <article
                   key={item.id}
-                  className="rounded-lg border border-[#2c2c2e] bg-[#131313] p-4"
+                  className="rounded-2xl border border-[#2c2c2e] bg-[#131313] p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -3445,7 +3445,7 @@ function WorkoutPanel({
                   </div>
                   {techniqueUrl ? (
                     <a
-                      className="mt-3 flex min-h-11 items-center gap-2 rounded-lg bg-[#071417] px-3 text-xs font-semibold text-[#00e5ff] shadow-[0_0_0_1px_rgba(0,229,255,0.16)] transition-[background-color,scale] duration-150 ease-out active:scale-[0.96]"
+                      className="mt-3 flex min-h-11 items-center gap-2 rounded-2xl bg-[#071417] px-3 text-xs font-semibold text-[#00e5ff] shadow-[0_0_0_1px_rgba(0,229,255,0.16)] transition-[background-color,scale] duration-150 ease-out active:scale-[0.96]"
                       href={techniqueUrl}
                       rel="noreferrer"
                       target="_blank"
@@ -3475,7 +3475,7 @@ function WorkoutPanel({
           </div>
 
           <button
-            className="h-12 w-full rounded-lg border border-[#444932] text-sm font-bold text-[#e5e2e1] disabled:text-[#5f6350]"
+            className="h-12 w-full rounded-2xl border border-[#444932] text-sm font-bold text-[#e5e2e1] disabled:text-[#5f6350]"
             disabled={
               workoutPending ||
               activeWorkout.status === "completed" ||
@@ -3513,7 +3513,7 @@ function Field({
 }) {
   return (
     <input
-      className="h-12 w-full rounded-lg border border-[#353534] bg-[#0e0e0e] px-4 text-sm text-[#e5e2e1] outline-none placeholder:text-[#8e8e93] focus:border-[#d4ff00]"
+      className="h-12 w-full rounded-2xl border border-[#353534] bg-[#0e0e0e] px-4 text-sm text-[#e5e2e1] outline-none placeholder:text-[#8e8e93] focus:border-[#d4ff00]"
       defaultValue={defaultValue}
       inputMode={inputMode}
       name={name}

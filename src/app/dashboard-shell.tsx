@@ -28,6 +28,7 @@ import { SwipeToDelete } from "./_components/swipe-to-delete";
 import { TechniqueVideo } from "./_components/technique-video";
 import { TelegramInit } from "./_components/telegram-init";
 import { WorkoutGenerator } from "./_components/workout-generator";
+import { track } from "@/lib/telemetry";
 
 type ClientItem = {
   id: string;
@@ -583,6 +584,7 @@ export function DashboardShell({
     });
     setWorkoutHistory([]);
     setBodyMeasurements([]);
+    track("client_created");
     formElement.reset();
     setClientPending(false);
   }
@@ -958,6 +960,7 @@ export function DashboardShell({
 
     setActiveWorkout(json.data.workout);
     setWorkoutHistory((current) => [json.data.workout, ...current]);
+    track("workout_created", { mode });
     formElement.reset();
     setWorkoutPending(false);
   }
@@ -2820,8 +2823,25 @@ function ClientsPanel({
         <h2 className="mb-3 text-lg font-semibold">Клиенты</h2>
         <div className="space-y-3">
           {clients.length === 0 ? (
-            <div className="rounded-2xl border border-[#2c2c2e] bg-[#131313] p-5 text-sm leading-5 text-[#8e8e93]">
-              Список пуст. Добавьте первого клиента, и здесь появится его карточка.
+            <div className="rounded-2xl border border-[#444932] bg-[#1c1f14] p-5">
+              <h3 className="text-base font-semibold text-[#e5e2e1]">Первые шаги</h3>
+              <ol className="mt-3 space-y-2 text-sm leading-5 text-[#c5c9ac]">
+                <li className="flex gap-2">
+                  <span className="coach-data text-[#d4ff00]">1.</span>
+                  Добавьте клиента в форме выше — имя, цель, уровень.
+                </li>
+                <li className="flex gap-2">
+                  <span className="coach-data text-[#d4ff00]">2.</span>
+                  Начните тренировку и добавьте пару рабочих подходов.
+                </li>
+                <li className="flex gap-2">
+                  <span className="coach-data text-[#d4ff00]">3.</span>
+                  Откройте вкладку AI и соберите программу за пару тапов.
+                </li>
+              </ol>
+              <p className="mt-3 text-xs text-[#8e8e93]">
+                Нет под рукой клиента? Выйдите и войдите через «Демо вход» — там готовый демо-клиент.
+              </p>
             </div>
           ) : (
             clients.map((client) => (

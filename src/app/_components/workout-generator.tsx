@@ -2,6 +2,7 @@
 
 import { AlertTriangle, Clock, Dumbbell, Loader2, Sparkles } from "lucide-react";
 import { FormEvent, useState } from "react";
+import { track } from "@/lib/telemetry";
 
 type ClientOption = { id: string; fullName: string };
 
@@ -122,6 +123,7 @@ export function WorkoutGenerator({
         return;
       }
       setResult(payload.data as GenerateResponse);
+      track("ai_workout_generated", { goal, focus, durationMinutes: duration });
     } catch {
       setMessage("Сеть недоступна. Попробуйте ещё раз.");
     } finally {

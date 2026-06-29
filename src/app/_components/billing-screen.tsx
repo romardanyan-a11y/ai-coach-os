@@ -2,6 +2,7 @@
 
 import { Check, Crown, Loader2, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { track } from "@/lib/telemetry";
 
 type EntitlementValue = number | boolean;
 
@@ -93,6 +94,7 @@ export function BillingScreen() {
   async function upgrade(planCode: string) {
     setBusyPlan(planCode);
     setMessage(null);
+    track("checkout_started", { planCode });
     try {
       const response = await fetch("/api/billing/create-checkout", {
         method: "POST",

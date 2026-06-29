@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { TelemetryInit } from "./_components/telemetry-init";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -277,6 +278,7 @@ export default function RootLayout({
           strategy="beforeInteractive"
         />
         <style dangerouslySetInnerHTML={{ __html: criticalCss }} />
+        <TelemetryInit />
         {children}
       </body>
     </html>

@@ -21,7 +21,7 @@ import {
   Users,
   Video,
 } from "lucide-react";
-import { FormEvent, ReactNode, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { BillingScreen } from "./_components/billing-screen";
 import { BottomNav } from "./_components/bottom-nav";
 import { SetRow, type SetPatch } from "./_components/set-row";
@@ -2961,6 +2961,53 @@ function ClientsPanel({
               </div>
             ) : null}
 
+            {(() => {
+              const series = bodyMeasurements
+                .filter((measurement) => measurement.weightKg != null)
+                .slice(0, 8)
+                .reverse();
+              if (series.length < 2) return null;
+              const weights = series.map(
+                (measurement) => measurement.weightKg as number,
+              );
+              const min = Math.min(...weights);
+              const max = Math.max(...weights);
+              const range = max - min || 1;
+              return (
+                <div className="mt-3 rounded-2xl border border-[#e4e2e1] bg-white p-3">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#75786b]">
+                      Динамика веса
+                    </span>
+                    {weightDelta !== null ? (
+                      <span className="coach-data text-xs font-bold text-[#1a1c18]">
+                        {weightDelta > 0 ? "+" : ""}
+                        {weightDelta.toFixed(1)} кг
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="mt-3 flex h-24 items-end gap-1.5">
+                    {series.map((measurement, index) => {
+                      const height =
+                        20 +
+                        (((measurement.weightKg as number) - min) / range) * 80;
+                      const isLast = index === series.length - 1;
+                      return (
+                        <div
+                          key={measurement.id}
+                          className={`flex-1 rounded-t ${
+                            isLast ? "bg-black" : "bg-[#e4e2e1]"
+                          }`}
+                          style={{ height: `${height}%` }}
+                          title={`${measurement.weightKg} кг`}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
+
             <form
               className="mt-3 grid gap-2"
               onSubmit={onCreateBodyMeasurement}
@@ -3227,6 +3274,34 @@ function MetricTile({ label, value }: { label: string; value: string }) {
   );
 }
 
+function SessionTimer({ startedAt }: { startedAt?: string | null }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!startedAt) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [startedAt]);
+
+  const elapsedMs = startedAt
+    ? Math.max(0, now - new Date(startedAt).getTime())
+    : 0;
+  const total = Math.floor(elapsedMs / 1000);
+  const hh = String(Math.floor(total / 3600)).padStart(2, "0");
+  const mm = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
+  const ss = String(total % 60).padStart(2, "0");
+
+  return (
+    <div className="text-center">
+      <div className="coach-data text-[44px] font-bold leading-none tracking-tight text-[#1a1c18]">
+        {hh}:{mm}:{ss}
+      </div>
+      <div className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#75786b]">
+        Длительность сессии
+      </div>
+    </div>
+  );
+}
+
 function StatusPill({
   children,
   tone,
@@ -3236,12 +3311,12 @@ function StatusPill({
 }) {
   const toneClass =
     tone === "ready"
-      ? "border-[#d4ff00]/40 bg-[#d4ff00]/12 text-[#d4ff00]"
+      ? "border-transparent bg-black text-white"
       : tone === "partial"
-        ? "border-[#ffd600]/40 bg-[#ffd600]/12 text-[#ffd600]"
+        ? "border-[#e4e2e1] bg-[#efedec] text-[#5c6052]"
         : tone === "fatigued"
-          ? "border-[#ff3b30]/40 bg-[#ff3b30]/12 text-[#ffb4ab]"
-          : "border-[#444932] bg-[#131313] text-[#8e8e93]";
+          ? "border-[#f1b0ab] bg-[#ffdad6] text-[#ba1a1a]"
+          : "border-[#e4e2e1] bg-white text-[#75786b]";
 
   return (
     <span
@@ -3437,13 +3512,18 @@ function WorkoutPanel({
 
       {activeWorkout ? (
         <>
-          <section className="rounded-2xl border border-[#444932] bg-[#1c1f14] p-4">
+          <section className="rounded-2xl border border-[#e4e2e1] bg-white p-4">
+            {activeWorkout.status === "in_progress" ? (
+              <div className="mb-4 border-b border-[#e4e2e1] pb-4">
+                <SessionTimer startedAt={activeWorkout.startedAt} />
+              </div>
+            ) : null}
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <Target className="h-4 w-4 text-[#d4ff00]" aria-hidden />
-                  <span className="text-xs uppercase tracking-[0.16em] text-[#8e8e93]">
-                    Active session
+                  <Target className="h-4 w-4 text-black" aria-hidden />
+                  <span className="text-xs uppercase tracking-[0.16em] text-[#75786b]">
+                    Активная сессия
                   </span>
                 </div>
                 <h2 className="mt-3 text-2xl font-semibold">
@@ -3820,7 +3900,7 @@ function WorkoutPanel({
           </div>
 
           <button
-            className="h-12 w-full rounded-2xl border border-[#444932] text-sm font-bold text-[#e5e2e1] disabled:text-[#5f6350]"
+            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl !bg-black text-sm font-bold uppercase tracking-wide !text-white disabled:!bg-[#c5c8ba] disabled:!text-white"
             disabled={
               workoutPending ||
               activeWorkout.status === "completed" ||
@@ -3829,6 +3909,7 @@ function WorkoutPanel({
             type="button"
             onClick={onCompleteWorkout}
           >
+            <CheckCircle2 className="h-5 w-5" aria-hidden />
             {activeWorkout.status === "completed"
               ? "Тренировка завершена"
               : activeWorkout.status === "planned"

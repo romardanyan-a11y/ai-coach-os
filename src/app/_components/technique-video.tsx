@@ -65,7 +65,7 @@ export function TechniqueVideo({ media }: { media: TechniqueMedia | null }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex min-h-11 items-center gap-2 rounded-2xl bg-[#071417] px-3 text-xs font-semibold text-[#00e5ff] shadow-[0_0_0_1px_rgba(0,229,255,0.14)] active:scale-[0.97]"
+          className="flex min-h-11 items-center gap-2 rounded-2xl bg-[#071417] px-3 text-xs font-semibold text-[#00e5ff] shadow-[0_0_0_1px_rgba(92,96,82,0.14)] active:scale-[0.97]"
         >
           <PlayCircle className="h-4 w-4" aria-hidden />
           Смотреть в приложении
@@ -88,7 +88,7 @@ export function TechniqueVideo({ media }: { media: TechniqueMedia | null }) {
 
   return (
     <a
-      className="flex min-h-11 items-center gap-2 rounded-2xl bg-[#071417] px-3 text-xs font-semibold text-[#00e5ff] shadow-[0_0_0_1px_rgba(0,229,255,0.14)] active:scale-[0.97]"
+      className="flex min-h-11 items-center gap-2 rounded-2xl bg-[#071417] px-3 text-xs font-semibold text-[#00e5ff] shadow-[0_0_0_1px_rgba(92,96,82,0.14)] active:scale-[0.97]"
       href={url}
       rel="noreferrer"
       target="_blank"

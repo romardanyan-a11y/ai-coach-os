@@ -210,7 +210,7 @@ export function WorkoutGenerator({
             value={duration}
             onChange={(event) => setDuration(Number(event.target.value))}
             className="mt-2 min-h-0"
-            style={{ accentColor: "#d4ff00" }}
+            style={{ accentColor: "#000000" }}
           />
         </label>
 

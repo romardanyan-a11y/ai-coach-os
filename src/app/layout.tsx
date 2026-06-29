@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Manrope } from "next/font/google";
 import Script from "next/script";
 import { TelemetryInit } from "./_components/telemetry-init";
 import "./globals.css";
@@ -14,26 +15,38 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+// Manrope ships full Cyrillic glyphs (the UI is Russian) while keeping the
+// geometric "grotesk" minimalist feel of the Stitch design. Exposed as a CSS
+// variable so the critical CSS below and globals.css can both reference it.
+const manrope = Manrope({
+  subsets: ["latin", "cyrillic"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
 const criticalCss = `
   :root {
-    color-scheme: dark;
-    --background: #0e0e0e;
-    --foreground: #e5e2e1;
-    --surface: #131313;
-    --surface-soft: #1e2127;
-    --surface-bright: #353534;
-    --muted: #8e8e93;
-    --muted-strong: #c5c9ac;
-    --border: #2c2c2e;
-    --border-strong: #444932;
-    --primary: #d4ff00;
-    --primary-foreground: #171e00;
-    --ai: #00e5ff;
-    --danger-soft: #251615;
-    --danger-border: #5f2724;
-    --danger-text: #ffb4ab;
-    --shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.08);
-    --shadow-border-hover: 0 0 0 1px rgba(255, 255, 255, 0.13);
+    color-scheme: light;
+    --background: #fbf9f8;
+    --foreground: #1a1c18;
+    --surface: #fbf9f8;
+    --surface-soft: #ffffff;
+    --surface-bright: #efedec;
+    --muted: #75786b;
+    --muted-strong: #44483d;
+    --border: #e4e2e1;
+    --border-strong: #c5c8ba;
+    --primary: #000000;
+    --primary-foreground: #ffffff;
+    --ai: #5c6052;
+    --danger-soft: #ffdad6;
+    --danger-border: #f1b0ab;
+    --danger-text: #ba1a1a;
+    --warning: #5c6052;
+    --shadow-border: 0 0 0 1px rgba(0, 0, 0, 0.06);
+    --shadow-border-hover: 0 0 0 1px rgba(0, 0, 0, 0.12);
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html {
@@ -46,11 +59,9 @@ const criticalCss = `
   body {
     min-height: 100vh;
     margin: 0;
-    background:
-      radial-gradient(circle at top left, rgba(212, 255, 0, 0.09), transparent 30rem),
-      linear-gradient(135deg, #0e0e0e 0%, #131313 48%, #101115 100%);
+    background: var(--background);
     color: var(--foreground);
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: var(--font-sans), Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
   main {
     min-height: 100vh;
@@ -72,10 +83,10 @@ const criticalCss = `
     margin: 0 auto;
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: 28px;
+    border-radius: 24px;
     background: var(--surface);
     padding: 12px 20px 16px;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
   }
   @media (min-width: 1024px) {
     main > div {
@@ -89,20 +100,20 @@ const criticalCss = `
       flex-direction: column;
       justify-content: space-between;
       border: 1px solid var(--border);
-      border-radius: 28px;
-      background: rgba(19, 19, 19, 0.95);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.9);
       padding: 32px;
     }
   }
   h1, h2, h3 {
     margin: 0;
-    letter-spacing: 0;
+    letter-spacing: -0.01em;
     line-height: 1.12;
     text-wrap: balance;
   }
-  h1 { font-size: 30px; font-weight: 650; }
-  h2 { font-size: 20px; font-weight: 650; }
-  h3 { font-size: 16px; font-weight: 650; }
+  h1 { font-size: 30px; font-weight: 700; }
+  h2 { font-size: 20px; font-weight: 700; }
+  h3 { font-size: 16px; font-weight: 700; }
   p {
     margin: 0;
     color: var(--muted);
@@ -120,9 +131,9 @@ const criticalCss = `
   input, textarea, select {
     width: 100%;
     min-height: 48px;
-    border: 1px solid var(--surface-bright);
-    border-radius: 14px;
-    background: #0e0e0e;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface-soft);
     color: var(--foreground);
     padding: 12px 14px;
     outline: none;
@@ -131,19 +142,21 @@ const criticalCss = `
     transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   }
   input:focus, textarea:focus, select:focus {
-    box-shadow: 0 0 0 3px rgba(212, 255, 0, 0.12);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
   }
   input::placeholder, textarea::placeholder {
     color: var(--muted);
   }
-  button {
+  /* Wrapped in :where() so Tailwind color/border utilities always win. */
+  :where(button) {
     min-height: 44px;
     border: 0;
-    border-radius: 14px;
+    border-radius: 10px;
     background: var(--primary);
     color: var(--primary-foreground);
     padding: 0 14px;
-    font-weight: 750;
+    font-weight: 700;
     transition-duration: 160ms;
     transition-property: background-color, border-color, box-shadow, color, opacity, transform;
     transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
@@ -153,9 +166,9 @@ const criticalCss = `
   }
   button:disabled {
     cursor: not-allowed;
-    opacity: 0.72;
+    opacity: 0.5;
   }
-  button[type="button"] {
+  :where(button[type="button"]) {
     border: 1px solid var(--border-strong);
     background: transparent;
     color: var(--foreground);
@@ -191,7 +204,7 @@ const criticalCss = `
     width: 40px;
     height: 40px;
     place-items: center;
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--primary);
     color: var(--primary-foreground);
   }
@@ -220,21 +233,46 @@ const criticalCss = `
     border: 1px solid var(--border);
     background: var(--surface-soft);
     padding: 14px;
-    border-radius: 14px;
+    border-radius: 12px;
   }
-  [class*="text-[#8e8e93]"] { color: var(--muted); }
+  /* ---- Minimalist light theme: remap legacy dark hex utility classes ---- */
+  /* text */
+  [class*="text-[#e5e2e1]"], [class*="text-[#2a2a24]"] { color: var(--foreground); }
   [class*="text-[#c5c9ac]"] { color: var(--muted-strong); }
+  [class*="text-[#8e8e93]"], [class*="text-[#5a5a5e]"], [class*="text-[#5f6350]"] { color: var(--muted); }
+  [class*="text-[#171e00]"] { color: var(--primary-foreground); }
+  [class*="text-[#00e5ff]"], [class*="text-[#001f24]"] { color: var(--ai); }
+  [class*="text-[#ffb4ab]"], [class*="text-[#ff3b30]"] { color: var(--danger-text); }
+  [class*="text-[#3a0d0a]"] { color: #5f1411; }
+  [class*="text-[#ffd600]"] { color: var(--warning); }
+  /* surfaces (placed before accent rules so accent wins on shared elements) */
+  [class*="bg-[#0e0e0e]"], [class*="bg-[#131313]"] { background-color: var(--surface); }
+  [class*="bg-[#1e2127]"], [class*="bg-[#e5e2e1]"] { background-color: var(--surface-soft); }
+  [class*="bg-[#1c1f14]"], [class*="bg-[#242817]"], [class*="bg-[#23261d]"],
+  [class*="bg-[#071417]"], [class*="bg-[#353534]"], [class*="bg-[#5f6350]"] { background-color: var(--surface-bright); }
+  [class*="bg-[#251615]"] { background-color: var(--danger-soft); }
+  /* borders */
+  [class*="border-[#2c2c2e]"], [class*="border-[#353534]"], [class*="border-[#31484d]"] { border-color: var(--border); }
+  [class*="border-[#444932]"], [class*="border-[#5f6350]"] { border-color: var(--border-strong); }
+  [class*="border-[#5f2724]"], [class*="border-[#ffb4ab]"], [class*="border-[#ff3b30]"] { border-color: var(--danger-border); }
+  [class*="border-[#00e5ff]"] { border-color: var(--ai); }
+  [class*="border-[#ffd600]"] { border-color: var(--warning); }
+  /* accents (after surfaces) */
   [class*="text-[#d4ff00]"] { color: var(--primary); }
-  [class*="text-[#ffb4ab]"] { color: var(--danger-text); }
-  [class*="bg-[#d4ff00]"] {
-    background: var(--primary);
-    color: var(--primary-foreground);
-  }
-  [class*="bg-[#131313]"] { background: var(--surface); }
-  [class*="bg-[#1e2127]"] { background: var(--surface-soft); }
-  [class*="border-[#5f2724]"] { border-color: var(--danger-border); }
-  [class*="bg-[#251615]"] { background: var(--danger-soft); }
-  .coach-data { font-variant-numeric: tabular-nums; }
+  [class*="border-[#d4ff00]"] { border-color: var(--primary); }
+  [class*="bg-[#d4ff00]"] { background-color: var(--primary); color: var(--primary-foreground); }
+  [class*="bg-[#00e5ff]"] { background-color: var(--ai); color: #fff; }
+  [class*="bg-[#ff3b30]"], [class*="bg-[#ffb4ab]"] { background-color: var(--danger-text); color: #fff; }
+  [class*="bg-[#ffd600]"] { background-color: var(--warning); color: #fff; }
+  /* softer opacity tints (must come AFTER the solid accent rules above) */
+  [class*="bg-[#d4ff00]/"] { background-color: rgba(0, 0, 0, 0.06); color: var(--foreground); }
+  [class*="bg-[#00e5ff]/"] { background-color: rgba(92, 96, 82, 0.10); color: var(--ai); }
+  [class*="bg-[#131313]/"] { background-color: rgba(251, 249, 248, 0.85); }
+  [class*="border-[#d4ff00]/"] { border-color: rgba(0, 0, 0, 0.25); }
+  [class*="border-[#00e5ff]/"] { border-color: rgba(92, 96, 82, 0.40); }
+  /* neutralize lime/cyan glows */
+  [class*="shadow-[#d4ff00]"] { --tw-shadow-color: rgba(0, 0, 0, 0.12); }
+  .coach-data { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
   .coach-surface { box-shadow: var(--shadow-border); }
   .coach-surface:hover { box-shadow: var(--shadow-border-hover); }
   .coach-auth-shell {
@@ -271,7 +309,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru">
+    <html lang="ru" className={manrope.variable}>
       <body>
         <Script
           src="https://telegram.org/js/telegram-web-app.js"

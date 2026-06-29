@@ -210,7 +210,7 @@ export function BillingScreen() {
                       type="button"
                       disabled={busyPlan === plan.code}
                       onClick={() => upgrade(plan.code)}
-                      className="shrink-0 !border-0 !bg-[#d4ff00] !text-[#171e00]"
+                      className="shrink-0 !border-0 !bg-black !text-white"
                     >
                       {busyPlan === plan.code ? (
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

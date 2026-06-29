@@ -7,6 +7,7 @@ import {
   BookOpen,
   CalendarDays,
   CheckCircle2,
+  CreditCard,
   Dumbbell,
   Gauge,
   History,
@@ -63,7 +64,14 @@ type Props = {
 };
 
 type AuthMode = "register" | "login";
-type AppView = "clients" | "workout" | "library" | "ai" | "billing";
+type AppView =
+  | "home"
+  | "clients"
+  | "log"
+  | "stats"
+  | "library"
+  | "ai"
+  | "billing";
 
 type ExerciseSearchItem = {
   id: string;
@@ -271,7 +279,7 @@ export function DashboardShell({
   const [clients, setClients] = useState(initialClients);
   const [offlineDemo, setOfflineDemo] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("register");
-  const [view, setView] = useState<AppView>("clients");
+  const [view, setView] = useState<AppView>("home");
   const [selectedClientId, setSelectedClientId] = useState(
     initialClients[0]?.id ?? "",
   );
@@ -497,7 +505,7 @@ export function DashboardShell({
     setExerciseResults([]);
     setSelectedWorkoutExerciseId("");
     setOfflineDemo(false);
-    setView("clients");
+    setView("home");
     setAuthMode("register");
   }
 
@@ -1296,7 +1304,7 @@ export function DashboardShell({
   }
 
   async function addQuickSet() {
-    setView("workout");
+    setView("log");
     if (!activeWorkout) {
       setMessage("Сначала начните тренировку.");
       return;
@@ -1785,13 +1793,23 @@ export function DashboardShell({
           </div>
 
           <div className="coach-brand mt-10 flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-md bg-[#d4ff00] text-[#171e00]">
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#d4ff00] text-[#171e00]">
               <Activity className="h-5 w-5" aria-hidden />
             </div>
             <div>
               <div className="text-xl font-black tracking-wide">AI COACH</div>
               <div className="text-xs text-[#8e8e93]">OS for trainers</div>
             </div>
+            {session ? (
+              <button
+                aria-label="Выйти"
+                className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#2c2c2e] text-[#8e8e93] transition hover:border-black hover:text-black"
+                onClick={logout}
+                type="button"
+              >
+                <LogOut className="h-4 w-4" aria-hidden />
+              </button>
+            ) : null}
           </div>
 
           {session ? (
@@ -1838,7 +1856,6 @@ export function DashboardShell({
               onSelectWorkoutExercise={selectWorkoutExercise}
               onSelectWorkout={setActiveWorkout}
               onStartWorkout={startWorkout}
-              onLogout={logout}
               onViewChange={setView}
             />
           ) : (
@@ -1995,7 +2012,7 @@ function AuthPanel({
         <button
           className={`h-11 rounded-xl text-sm font-semibold ${
             authMode === "register"
-              ? "bg-[#d4ff00] text-[#171e00] shadow-[0_10px_22px_rgba(212,255,0,0.18)]"
+              ? "bg-[#d4ff00] text-[#171e00] shadow-[0_10px_22px_rgba(0,0,0,0.18)]"
               : "text-[#8e8e93]"
           }`}
           type="button"
@@ -2006,7 +2023,7 @@ function AuthPanel({
         <button
           className={`h-11 rounded-xl text-sm font-semibold ${
             authMode === "login"
-              ? "bg-[#d4ff00] text-[#171e00] shadow-[0_10px_22px_rgba(212,255,0,0.18)]"
+              ? "bg-[#d4ff00] text-[#171e00] shadow-[0_10px_22px_rgba(0,0,0,0.18)]"
               : "text-[#8e8e93]"
           }`}
           type="button"
@@ -2036,7 +2053,7 @@ function AuthPanel({
         ) : null}
 
         <button
-          className="mt-auto flex h-14 items-center justify-center gap-2 rounded-xl bg-[#d4ff00] pl-4 pr-3.5 text-sm font-bold text-[#171e00] shadow-[0_14px_32px_rgba(212,255,0,0.22)] disabled:bg-[#5f6350] disabled:shadow-none"
+          className="mt-auto flex h-14 items-center justify-center gap-2 rounded-xl bg-[#d4ff00] pl-4 pr-3.5 text-sm font-bold text-[#171e00] shadow-[0_14px_32px_rgba(0,0,0,0.22)] disabled:bg-[#5f6350] disabled:shadow-none"
           disabled={authPending}
         >
           {authPending ? (
@@ -2102,7 +2119,6 @@ function TrainerHome({
   onSelectWorkoutExercise,
   onSelectWorkout,
   onStartWorkout,
-  onLogout,
   onViewChange,
   onQuickAdd,
 }: {
@@ -2147,49 +2163,25 @@ function TrainerHome({
   onSelectWorkoutExercise: (workoutExerciseId: string) => void;
   onSelectWorkout: (workout: WorkoutView) => void;
   onStartWorkout: (workout: WorkoutView) => void;
-  onLogout: () => void;
   onViewChange: (view: AppView) => void;
   onQuickAdd: () => void;
 }) {
   return (
-    <div className="mt-8 flex flex-1 flex-col">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm text-[#8e8e93]">{session.tenant.name}</p>
-          <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-normal">
-            {session.user.displayName ?? session.user.email}
-          </h1>
-          {offlineDemo ? (
-            <p className="mt-2 rounded-full border border-[#444932] bg-[#1c1f14] px-3 py-1 text-xs text-[#c5c9ac]">
-              Локальный demo-режим без сохранения
-            </p>
-          ) : null}
-        </div>
-        <button
-          aria-label="Выйти"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#2c2c2e] text-[#8e8e93] transition hover:border-[#d4ff00] hover:text-[#d4ff00]"
-          onClick={onLogout}
-          type="button"
-        >
-          <LogOut className="h-4 w-4" aria-hidden />
-        </button>
-      </div>
-
-      <div className="mt-7 grid grid-cols-4 gap-2">
-        {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-2xl border border-[#2c2c2e] bg-[#131313] p-3"
-          >
-            <stat.icon className="h-4 w-4 text-[#d4ff00]" aria-hidden />
-            <div className="mt-4 text-xl font-semibold">{stat.value}</div>
-            <div className="text-[11px] text-[#8e8e93]">{stat.label}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-5">
-      {view === "clients" ? (
+    <div className="mt-7 flex flex-1 flex-col pb-28">
+      <div>
+      {view === "home" ? (
+        <DashboardPanel
+          session={session}
+          stats={stats}
+          clients={clients}
+          workoutHistory={workoutHistory}
+          clientConstraints={clientConstraints}
+          bodyMeasurements={bodyMeasurements}
+          offlineDemo={offlineDemo}
+          onViewChange={onViewChange}
+          onSelectClient={onSelectClient}
+        />
+      ) : view === "clients" ? (
         <ClientsPanel
           clients={clients}
           bodyMeasurements={bodyMeasurements}
@@ -2209,7 +2201,7 @@ function TrainerHome({
           onSelectClient={onSelectClient}
           onViewChange={onViewChange}
         />
-      ) : view === "workout" ? (
+      ) : view === "log" ? (
         <WorkoutPanel
           activeWorkout={activeWorkout}
           clients={clients}
@@ -2238,6 +2230,8 @@ function TrainerHome({
           onSelectWorkout={onSelectWorkout}
           onStartWorkout={onStartWorkout}
         />
+      ) : view === "stats" ? (
+        <StatsPanel workoutHistory={workoutHistory} stats={stats} />
       ) : view === "ai" ? (
         <WorkoutGenerator
           clients={clients.map((client) => ({ id: client.id, fullName: client.fullName }))}
@@ -2259,6 +2253,288 @@ function TrainerHome({
       )}
       </div>
       <BottomNav view={view} onViewChange={onViewChange} onQuickAdd={onQuickAdd} />
+    </div>
+  );
+}
+
+function DashboardPanel({
+  session,
+  stats,
+  clients,
+  workoutHistory,
+  clientConstraints,
+  bodyMeasurements,
+  offlineDemo,
+  onViewChange,
+  onSelectClient,
+}: {
+  session: SessionView;
+  stats: { label: string; value: string; icon: typeof Users }[];
+  clients: ClientItem[];
+  workoutHistory: WorkoutView[];
+  clientConstraints: ClientConstraintView[];
+  bodyMeasurements: BodyMeasurementView[];
+  offlineDemo: boolean;
+  onViewChange: (view: AppView) => void;
+  onSelectClient: (clientId: string) => void;
+}) {
+  const firstName = (session.user.displayName ?? "тренер").split(" ")[0];
+  const dateLabel = new Date()
+    .toLocaleDateString("ru-RU", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    })
+    .toUpperCase();
+  const insight = buildClientInsight({
+    workoutHistory,
+    clientConstraints,
+    latestMeasurement: bodyMeasurements[0] ?? null,
+    previousMeasurement: bodyMeasurements[1] ?? null,
+  });
+  const todayWorkouts = workoutHistory.filter((workout) =>
+    workout.createdAt ? isToday(workout.createdAt) : false,
+  );
+  const clientName = (clientId?: string) =>
+    clients.find((client) => client.id === clientId)?.fullName ?? "Клиент";
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-[28px] font-extrabold leading-tight">
+          Привет, {firstName}
+        </h1>
+        <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-[#75786b]">
+          {dateLabel}
+        </p>
+        {offlineDemo ? (
+          <p className="mt-2 inline-block rounded-full border border-[#e4e2e1] bg-[#efedec] px-3 py-1 text-xs text-[#44483d]">
+            Локальный demo-режим без сохранения
+          </p>
+        ) : null}
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        {stats.map((stat, index) => (
+          <div
+            key={stat.label}
+            className={`relative flex h-28 flex-col justify-between overflow-hidden rounded-xl border border-[#e4e2e1] bg-white p-4 ${
+              index === 0 ? "border-l-4 border-l-black" : ""
+            }`}
+          >
+            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#75786b]">
+              {stat.label}
+            </span>
+            <span className="coach-data text-[32px] font-bold leading-none text-[#1a1c18]">
+              {stat.value}
+            </span>
+            <stat.icon
+              className="absolute -bottom-2 -right-2 h-14 w-14 text-black/5"
+              aria-hidden
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-3 gap-3">
+        {[
+          { id: "ai" as const, label: "AI-план", Icon: Sparkles },
+          { id: "library" as const, label: "Техника", Icon: BookOpen },
+          { id: "billing" as const, label: "Тариф", Icon: CreditCard },
+        ].map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onViewChange(id)}
+            className="flex flex-col items-center gap-2 rounded-xl border border-[#e4e2e1] bg-white py-4 text-xs font-bold text-[#1a1c18] transition active:scale-[0.97]"
+          >
+            <Icon className="h-5 w-5 text-black" aria-hidden />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <section>
+        <div className="mb-3 flex items-end justify-between">
+          <h2 className="text-lg font-bold">Расписание на сегодня</h2>
+          <button
+            type="button"
+            onClick={() => onViewChange("stats")}
+            className="!min-h-0 !border-0 !bg-transparent !p-0 text-xs font-bold uppercase tracking-wide text-[#75786b] underline"
+          >
+            Все
+          </button>
+        </div>
+        {todayWorkouts.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[#c5c8ba] bg-white p-6 text-center">
+            <p className="text-sm text-[#75786b]">На сегодня тренировок нет.</p>
+            <button
+              type="button"
+              onClick={() => onViewChange("clients")}
+              className="mx-auto mt-3 h-10 rounded-lg bg-black px-4 text-sm font-bold text-white"
+            >
+              К клиентам
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {todayWorkouts.map((workout, index) => {
+              const done = workout.status === "completed";
+              return (
+                <button
+                  type="button"
+                  key={workout.id}
+                  onClick={() => {
+                    if (workout.clientId) onSelectClient(workout.clientId);
+                    onViewChange("log");
+                  }}
+                  className={`flex items-center gap-3 rounded-xl border border-[#e4e2e1] bg-white p-3 text-left transition active:scale-[0.99] ${
+                    index === 0 && !done
+                      ? "border-l-4 border-l-black"
+                      : "border-l-4 border-l-[#c5c8ba]"
+                  } ${done ? "opacity-60" : ""}`}
+                >
+                  <div className="grid h-11 w-11 flex-none place-items-center rounded-lg bg-[#efedec]">
+                    {done ? (
+                      <CheckCircle2 className="h-5 w-5 text-[#75786b]" aria-hidden />
+                    ) : (
+                      <Dumbbell className="h-5 w-5 text-black" aria-hidden />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate font-bold">
+                      {clientName(workout.clientId)}
+                    </h3>
+                    <p className="truncate text-[11px] font-bold uppercase tracking-wide text-[#75786b]">
+                      {workout.title ?? "Тренировка"}
+                    </p>
+                  </div>
+                  {done ? (
+                    <span className="coach-data text-xs font-bold uppercase text-[#75786b]">
+                      Готово
+                    </span>
+                  ) : (
+                    <span className="rounded-md bg-black px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-white">
+                      Открыть
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-xl border border-[#e4e2e1] bg-[#f5f3f3] p-4">
+        <div className="mb-2 flex items-center gap-1.5">
+          <Sparkles className="h-4 w-4 text-black" aria-hidden />
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em]">
+            AI Coach Insight
+          </span>
+        </div>
+        <p className="text-sm leading-5 text-[#1a1c18]">{insight.reason}</p>
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#e4e2e1]">
+          <div
+            className="h-full rounded-full bg-black"
+            style={{ width: `${Math.max(4, Math.min(100, insight.score))}%` }}
+          />
+        </div>
+        <div className="mt-1.5 flex justify-between text-[10px] font-bold uppercase tracking-wide text-[#75786b]">
+          <span>Готовность</span>
+          <span>{insight.score}%</span>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function StatsPanel({
+  workoutHistory,
+  stats,
+}: {
+  workoutHistory: WorkoutView[];
+  stats: { label: string; value: string; icon: typeof Users }[];
+}) {
+  const totalWorkouts = workoutHistory.length;
+  const totalSets = workoutHistory.reduce(
+    (total, workout) => total + countWorkoutSets(workout),
+    0,
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-[28px] font-extrabold leading-tight">Статистика</h1>
+        <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-[#75786b]">
+          Ваш кинетический прогресс
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="flex h-28 flex-col justify-between rounded-xl border border-[#e4e2e1] bg-white p-4">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#75786b]">
+            Всего тренировок
+          </span>
+          <span className="coach-data text-[32px] font-bold leading-none">
+            {totalWorkouts}
+          </span>
+        </div>
+        <div className="flex h-28 flex-col justify-between rounded-xl border border-[#e4e2e1] bg-white p-4">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#75786b]">
+            Всего подходов
+          </span>
+          <span className="coach-data text-[32px] font-bold leading-none">
+            {totalSets}
+          </span>
+        </div>
+        {stats.slice(0, 2).map((stat) => (
+          <div
+            key={stat.label}
+            className="flex h-24 flex-col justify-between rounded-xl border border-[#e4e2e1] bg-white p-4"
+          >
+            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#75786b]">
+              {stat.label}
+            </span>
+            <span className="coach-data text-2xl font-bold leading-none">
+              {stat.value}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold">Недавние логи</h2>
+        {workoutHistory.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[#c5c8ba] bg-white p-6 text-center">
+            <p className="text-sm text-[#75786b]">
+              История тренировок появится здесь.
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {workoutHistory.slice(0, 12).map((workout) => (
+              <div
+                key={workout.id}
+                className="rounded-xl border border-[#e4e2e1] bg-white p-4"
+              >
+                <p className="text-[11px] font-bold uppercase tracking-wide text-[#75786b]">
+                  {formatWorkoutDate(workout)}
+                </p>
+                <h3 className="mt-1 font-bold">
+                  {workout.title ?? "Тренировка"}
+                </h3>
+                <div className="mt-2 flex items-center gap-2 text-xs text-[#75786b]">
+                  <span className="coach-data">
+                    {countWorkoutSets(workout)} подходов
+                  </span>
+                  <span aria-hidden>•</span>
+                  <span>{formatWorkoutStatus(workout.status)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
@@ -2302,7 +2578,7 @@ function TechniqueLibraryPanel({
               База техники
             </h2>
           </div>
-          <div className="rounded-md bg-[#1c1f14] px-3 py-2 text-right shadow-[0_0_0_1px_rgba(212,255,0,0.18)]">
+          <div className="rounded-md bg-[#1c1f14] px-3 py-2 text-right shadow-[0_0_0_1px_rgba(0,0,0,0.18)]">
             <div className="coach-data text-lg font-semibold text-[#d4ff00]">
               {exercisesWithMedia}
             </div>
@@ -2332,7 +2608,7 @@ function TechniqueLibraryPanel({
 
       {exerciseResults.length > 0 ? (
         <form
-          className="rounded-2xl bg-[#071417] p-4 shadow-[0_0_0_1px_rgba(0,229,255,0.14)]"
+          className="rounded-2xl bg-[#071417] p-4 shadow-[0_0_0_1px_rgba(92,96,82,0.14)]"
           onSubmit={onAddExerciseTechniqueMedia}
         >
           <div className="flex items-center justify-between gap-3">
@@ -2405,7 +2681,7 @@ function TechniqueLibraryPanel({
                     disabled={!activeWorkout || workoutPending}
                     onClick={() => {
                       onAddExercise(exercise.id);
-                      onViewChange("workout");
+                      onViewChange("log");
                     }}
                     type="button"
                   >
@@ -2484,6 +2760,10 @@ function ClientsPanel({
     latestMeasurement,
     previousMeasurement,
   });
+  const [clientQuery, setClientQuery] = useState("");
+  const filteredClients = clients.filter((client) =>
+    client.fullName.toLowerCase().includes(clientQuery.trim().toLowerCase()),
+  );
 
   return (
     <>
@@ -2538,7 +2818,7 @@ function ClientsPanel({
             <button
               className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#d4ff00] text-[#171e00]"
               type="button"
-              onClick={() => onViewChange("workout")}
+              onClick={() => onViewChange("log")}
             >
               <Dumbbell className="h-4 w-4" aria-hidden />
             </button>
@@ -2797,7 +3077,7 @@ function ClientsPanel({
                     key={workout.id}
                     className="flex w-full items-center justify-between gap-3 rounded-md bg-[#131313] px-3 py-2 text-left"
                     type="button"
-                    onClick={() => onViewChange("workout")}
+                    onClick={() => onViewChange("log")}
                   >
                     <span>
                       <span className="block text-sm font-medium">
@@ -2820,72 +3100,117 @@ function ClientsPanel({
       ) : null}
 
       <section className="mt-5 flex-1">
-        <h2 className="mb-3 text-lg font-semibold">Клиенты</h2>
-        <div className="space-y-3">
-          {clients.length === 0 ? (
-            <div className="rounded-2xl border border-[#444932] bg-[#1c1f14] p-5">
-              <h3 className="text-base font-semibold text-[#e5e2e1]">Первые шаги</h3>
-              <ol className="mt-3 space-y-2 text-sm leading-5 text-[#c5c9ac]">
-                <li className="flex gap-2">
-                  <span className="coach-data text-[#d4ff00]">1.</span>
-                  Добавьте клиента в форме выше — имя, цель, уровень.
-                </li>
-                <li className="flex gap-2">
-                  <span className="coach-data text-[#d4ff00]">2.</span>
-                  Начните тренировку и добавьте пару рабочих подходов.
-                </li>
-                <li className="flex gap-2">
-                  <span className="coach-data text-[#d4ff00]">3.</span>
-                  Откройте вкладку AI и соберите программу за пару тапов.
-                </li>
-              </ol>
-              <p className="mt-3 text-xs text-[#8e8e93]">
-                Нет под рукой клиента? Выйдите и войдите через «Демо вход» — там готовый демо-клиент.
-              </p>
+        {clients.length === 0 ? (
+          <div className="rounded-2xl border border-[#e4e2e1] bg-white p-5">
+            <h3 className="text-base font-semibold">Первые шаги</h3>
+            <ol className="mt-3 space-y-2 text-sm leading-5 text-[#44483d]">
+              <li className="flex gap-2">
+                <span className="coach-data font-bold">1.</span>
+                Добавьте клиента в форме выше — имя, цель, уровень.
+              </li>
+              <li className="flex gap-2">
+                <span className="coach-data font-bold">2.</span>
+                Начните тренировку и добавьте пару рабочих подходов.
+              </li>
+              <li className="flex gap-2">
+                <span className="coach-data font-bold">3.</span>
+                Откройте AI-генератор и соберите программу за пару тапов.
+              </li>
+            </ol>
+            <p className="mt-3 text-xs text-[#75786b]">
+              Нет под рукой клиента? Выйдите и войдите через «Демо вход» — там готовый демо-клиент.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="mb-3 flex items-center gap-2 rounded-xl border border-[#e4e2e1] bg-white px-3">
+              <Search className="h-4 w-4 shrink-0 text-[#75786b]" aria-hidden />
+              <input
+                value={clientQuery}
+                onChange={(event) => setClientQuery(event.target.value)}
+                placeholder="Поиск клиентов..."
+                className="!min-h-0 !border-0 !bg-transparent !px-0 !py-2.5 text-sm"
+              />
             </div>
-          ) : (
-            clients.map((client) => (
-              <SwipeToDelete
-                key={client.id}
-                actionLabel="В архив"
-                onDelete={() => onArchiveClient(client.id)}
-              >
-                <article
-                  className={`rounded-xl border p-4 transition ${
-                    client.id === selectedClientId
-                      ? "border-[#d4ff00] bg-[#1c1f14]"
-                      : "border-[#2c2c2e] bg-[#131313]"
-                  }`}
-                >
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-semibold">{client.fullName}</h3>
-                      {client.id === selectedClientId ? (
-                        <StatusPill tone="ready">Active</StatusPill>
-                      ) : null}
-                    </div>
-                    <p className="mt-1 text-sm text-[#8e8e93]">
-                      {client.primaryGoal ?? "Цель не указана"} ·{" "}
-                      {client.experienceLevel ?? "уровень не указан"}
-                    </p>
-                  </div>
-                  <button
-                    className="grid h-10 w-10 place-items-center rounded-full border border-[#444932]"
-                    type="button"
-                    onClick={() => {
-                      onSelectClient(client.id);
-                      onViewChange("workout");
-                    }}
-                  >
-                    <ArrowRight className="h-4 w-4" aria-hidden />
-                  </button>
-                </div>
-                </article>
-              </SwipeToDelete>
-            ))
-          )}
-        </div>
+            <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-[#75786b]">
+              Клиенты · {filteredClients.length}
+            </h2>
+            <div className="space-y-3">
+              {filteredClients.length === 0 ? (
+                <p className="px-1 text-sm text-[#75786b]">
+                  Ничего не найдено по запросу «{clientQuery}».
+                </p>
+              ) : (
+                filteredClients.map((client) => {
+                  const active = client.id === selectedClientId;
+                  const initials = client.fullName
+                    .split(" ")
+                    .map((part) => part[0])
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .join("")
+                    .toUpperCase();
+                  return (
+                    <SwipeToDelete
+                      key={client.id}
+                      actionLabel="В архив"
+                      onDelete={() => onArchiveClient(client.id)}
+                    >
+                      <article
+                        className={`flex items-center gap-3 rounded-xl border bg-white p-3 transition ${
+                          active
+                            ? "border-l-4 border-l-black border-y-[#e4e2e1] border-r-[#e4e2e1]"
+                            : "border-[#e4e2e1]"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onSelectClient(client.id)}
+                          className="flex min-w-0 flex-1 items-center gap-3 !min-h-0 !border-0 !bg-transparent !p-0 text-left"
+                        >
+                          <span className="coach-data grid h-11 w-11 flex-none place-items-center rounded-lg bg-[#efedec] text-sm font-bold text-[#1a1c18]">
+                            {initials || "•"}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center gap-2">
+                              <span className="truncate font-bold text-[#1a1c18]">
+                                {client.fullName}
+                              </span>
+                              {active ? (
+                                <span className="rounded bg-black px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
+                                  Выбран
+                                </span>
+                              ) : null}
+                            </span>
+                            <span className="mt-1 flex items-center gap-2">
+                              <span className="rounded bg-[#efedec] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#44483d]">
+                                {client.primaryGoal ?? "Без цели"}
+                              </span>
+                              <span className="truncate text-[11px] text-[#75786b]">
+                                {client.experienceLevel ?? "уровень не указан"}
+                              </span>
+                            </span>
+                          </span>
+                        </button>
+                        <button
+                          aria-label="Открыть тренировку"
+                          className="grid h-9 w-9 flex-none place-items-center rounded-lg !border !border-[#e4e2e1] !bg-transparent text-[#1a1c18]"
+                          type="button"
+                          onClick={() => {
+                            onSelectClient(client.id);
+                            onViewChange("log");
+                          }}
+                        >
+                          <ArrowRight className="h-4 w-4" aria-hidden />
+                        </button>
+                      </article>
+                    </SwipeToDelete>
+                  );
+                })
+              )}
+            </div>
+          </>
+        )}
       </section>
     </>
   );
@@ -3171,7 +3496,7 @@ function WorkoutPanel({
           </section>
 
           <form
-            className="rounded-2xl border border-[#31484d] bg-[#071417] p-4 shadow-[0_0_0_1px_rgba(0,229,255,0.08)]"
+            className="rounded-2xl border border-[#31484d] bg-[#071417] p-4 shadow-[0_0_0_1px_rgba(92,96,82,0.08)]"
             onSubmit={onParseWorkoutText}
           >
             <div className="flex items-center justify-between gap-3">
@@ -3391,7 +3716,7 @@ function WorkoutPanel({
 
           {loggedSets.length > 0 ? (
             <form
-              className="rounded-2xl border border-[#31484d] bg-[#071417] p-4 shadow-[0_0_0_1px_rgba(0,229,255,0.08)]"
+              className="rounded-2xl border border-[#31484d] bg-[#071417] p-4 shadow-[0_0_0_1px_rgba(92,96,82,0.08)]"
               onSubmit={onAddSetMedia}
             >
               <div className="flex items-start justify-between gap-3">
@@ -3465,7 +3790,7 @@ function WorkoutPanel({
                   </div>
                   {techniqueUrl ? (
                     <a
-                      className="mt-3 flex min-h-11 items-center gap-2 rounded-2xl bg-[#071417] px-3 text-xs font-semibold text-[#00e5ff] shadow-[0_0_0_1px_rgba(0,229,255,0.16)] transition-[background-color,scale] duration-150 ease-out active:scale-[0.96]"
+                      className="mt-3 flex min-h-11 items-center gap-2 rounded-2xl bg-[#071417] px-3 text-xs font-semibold text-[#00e5ff] shadow-[0_0_0_1px_rgba(92,96,82,0.16)] transition-[background-color,scale] duration-150 ease-out active:scale-[0.96]"
                       href={techniqueUrl}
                       rel="noreferrer"
                       target="_blank"

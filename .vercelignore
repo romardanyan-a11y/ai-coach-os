@@ -1,0 +1,15 @@
+# Python inference service — not part of the Next.js deploy (contains a 1GB model)
+inference/
+
+# Local/build artifacts
+.next/
+node_modules/
+.npm-cache/
+*.gguf
+*.log
+tsconfig.tsbuildinfo
+
+# Local env / docs
+.env
+docker-compose.yml
+*.md

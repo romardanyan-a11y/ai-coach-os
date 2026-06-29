@@ -18,3 +18,5 @@ inference/.venv/
 inference/.cache/
 __pycache__/
 *.gguf
+.vercel
+.env*

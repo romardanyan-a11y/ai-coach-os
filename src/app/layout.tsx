@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
 import { TelemetryInit } from "./_components/telemetry-init";
 import "./globals.css";
@@ -15,37 +15,49 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-// Manrope ships full Cyrillic glyphs (the UI is Russian) while keeping the
-// geometric "grotesk" minimalist feel of the Stitch design. Exposed as a CSS
-// variable so the critical CSS below and globals.css can both reference it.
-const manrope = Manrope({
+// Stitch "Neo-Minimalist Mono" pairs Space Grotesk (headlines + labels) with
+// Inter (body). Inter ships full Cyrillic so all Russian copy renders in it.
+// Space Grotesk is Latin-only, so headings fall back to Inter for Cyrillic —
+// Latin words and numbers get the true geometric grotesk, Russian gets Inter.
+const inter = Inter({
   subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-display-src",
   display: "swap",
 });
 
 const criticalCss = `
   :root {
     color-scheme: light;
+    /* Stitch "Neo-Minimalist Mono" tokens (light). Pure neutral mono palette:
+       no warm/green tints, bold borders over shadows, 4px soft-mechanical radius. */
     --background: #fbf9f8;
-    --foreground: #1a1c18;
+    --foreground: #1b1c1c;
     --surface: #fbf9f8;
     --surface-soft: #ffffff;
-    --surface-bright: #efedec;
-    --muted: #75786b;
-    --muted-strong: #44483d;
-    --border: #e4e2e1;
-    --border-strong: #c5c8ba;
+    --surface-bright: #efeded;
+    --muted: #747878;
+    --muted-strong: #444748;
+    --border: #e4e2e2;
+    --border-strong: #c4c7c7;
     --primary: #000000;
     --primary-foreground: #ffffff;
-    --ai: #5c6052;
+    --ai: #0055ff;
     --danger-soft: #ffdad6;
     --danger-border: #f1b0ab;
     --danger-text: #ba1a1a;
-    --warning: #5c6052;
-    --shadow-border: 0 0 0 1px rgba(0, 0, 0, 0.06);
-    --shadow-border-hover: 0 0 0 1px rgba(0, 0, 0, 0.12);
+    --warning: #444748;
+    --radius: 0.25rem;
+    --shadow-border: 0 0 0 1px rgba(0, 0, 0, 0.08);
+    --shadow-border-hover: 0 0 0 1px rgba(0, 0, 0, 0.16);
+    --font-display: var(--font-display-src, "Space Grotesk"), var(--font-sans), Inter, ui-sans-serif, system-ui, sans-serif;
     --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -82,11 +94,11 @@ const criticalCss = `
     min-height: calc(100vh - 32px);
     margin: 0 auto;
     overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 24px;
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
     background: var(--surface);
     padding: 12px 20px 16px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 0 0 1px var(--border);
   }
   @media (min-width: 1024px) {
     main > div {
@@ -99,21 +111,22 @@ const criticalCss = `
       min-height: calc(100vh - 32px);
       flex-direction: column;
       justify-content: space-between;
-      border: 1px solid var(--border);
-      border-radius: 24px;
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
       background: rgba(255, 255, 255, 0.9);
       padding: 32px;
     }
   }
   h1, h2, h3 {
     margin: 0;
+    font-family: var(--font-display);
     letter-spacing: -0.01em;
-    line-height: 1.12;
+    line-height: 1.16;
     text-wrap: balance;
   }
-  h1 { font-size: 30px; font-weight: 700; }
-  h2 { font-size: 20px; font-weight: 700; }
-  h3 { font-size: 16px; font-weight: 700; }
+  h1 { font-size: 32px; font-weight: 700; }
+  h2 { font-size: 22px; font-weight: 600; }
+  h3 { font-size: 16px; font-weight: 600; }
   p {
     margin: 0;
     color: var(--muted);
@@ -132,7 +145,7 @@ const criticalCss = `
     width: 100%;
     min-height: 48px;
     border: 1px solid var(--border-strong);
-    border-radius: 8px;
+    border-radius: var(--radius);
     background: var(--surface-soft);
     color: var(--foreground);
     padding: 12px 14px;
@@ -141,9 +154,10 @@ const criticalCss = `
     transition-property: border-color, box-shadow;
     transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   }
+  /* Neo-Minimalist: input focus uses the tertiary "digital blue". */
   input:focus, textarea:focus, select:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+    border-color: var(--ai);
+    box-shadow: 0 0 0 3px rgba(0, 85, 255, 0.16);
   }
   input::placeholder, textarea::placeholder {
     color: var(--muted);
@@ -152,7 +166,7 @@ const criticalCss = `
   :where(button) {
     min-height: 44px;
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--radius);
     background: var(--primary);
     color: var(--primary-foreground);
     padding: 0 14px;
@@ -204,7 +218,7 @@ const criticalCss = `
     width: 40px;
     height: 40px;
     place-items: center;
-    border-radius: 12px;
+    border-radius: var(--radius);
     background: var(--primary);
     color: var(--primary-foreground);
   }
@@ -233,8 +247,17 @@ const criticalCss = `
     border: 1px solid var(--border);
     background: var(--surface-soft);
     padding: 14px;
-    border-radius: 12px;
+    border-radius: var(--radius);
   }
+  /* Neo-Minimalist "Soft-Mechanical": collapse every rounded utility to the
+     strict 4px radius the design system mandates for cards/inputs/buttons.
+     rounded-full (pills, avatars) is intentionally left fully rounded. */
+  [class*="rounded-2xl"], [class*="rounded-xl"], [class*="rounded-lg"],
+  [class*="rounded-md"], [class*="rounded-sm"],
+  [class~="rounded"], [class*=" rounded "], [class$=" rounded"] {
+    border-radius: var(--radius) !important;
+  }
+  [class*="rounded-full"] { border-radius: 9999px !important; }
   /* ---- Minimalist light theme: remap legacy dark hex utility classes ---- */
   /* text */
   [class*="text-[#e5e2e1]"], [class*="text-[#2a2a24]"] { color: var(--foreground); }
@@ -266,12 +289,19 @@ const criticalCss = `
   [class*="bg-[#ffd600]"] { background-color: var(--warning); color: #fff; }
   /* softer opacity tints (must come AFTER the solid accent rules above) */
   [class*="bg-[#d4ff00]/"] { background-color: rgba(0, 0, 0, 0.06); color: var(--foreground); }
-  [class*="bg-[#00e5ff]/"] { background-color: rgba(92, 96, 82, 0.10); color: var(--ai); }
+  [class*="bg-[#00e5ff]/"] { background-color: rgba(0, 85, 255, 0.08); color: var(--ai); }
   [class*="bg-[#131313]/"] { background-color: rgba(251, 249, 248, 0.85); }
   [class*="border-[#d4ff00]/"] { border-color: rgba(0, 0, 0, 0.25); }
-  [class*="border-[#00e5ff]/"] { border-color: rgba(92, 96, 82, 0.40); }
+  [class*="border-[#00e5ff]/"] { border-color: rgba(0, 85, 255, 0.40); }
   /* neutralize lime/cyan glows */
   [class*="shadow-[#d4ff00]"] { --tw-shadow-color: rgba(0, 0, 0, 0.12); }
+  /* ---- realign the previous light palette to neutral Neo-Minimalist tokens ---- */
+  [class*="text-[#75786b]"], [class*="text-[#5c6052]"] { color: var(--muted); }
+  [class*="text-[#44483d]"] { color: var(--muted-strong); }
+  [class*="bg-[#efedec]"] { background-color: var(--surface-bright); }
+  [class*="bg-[#75786b]"], [class*="bg-[#5c6052]"] { background-color: var(--muted); }
+  [class*="border-[#e4e2e1]"] { border-color: var(--border); }
+  [class*="border-[#c5c8ba]"], [class*="border-[#75786b]"] { border-color: var(--border-strong); }
   .coach-data { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
   .coach-surface { box-shadow: var(--shadow-border); }
   .coach-surface:hover { box-shadow: var(--shadow-border-hover); }
@@ -309,7 +339,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru" className={manrope.variable}>
+    <html lang="ru" className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <body>
         <Script
           src="https://telegram.org/js/telegram-web-app.js"
